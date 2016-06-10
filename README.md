@@ -1,33 +1,10 @@
 distroprefs
 ===========
+A collection of various distroprefs configs and patches (mostly by Andy Koenig and me). You almost certainly need these if you want to use CPAN with cperl.
 
-Various of my and Andy Koenig's perl CPAN yml and patches.
-This belongs into `~/.cpan/`
+The contents of this repo belong in `~/.cpan/`. For a practical example `how to get started quickly` see [the DBIx::Class CI setup](https://github.com/dbsrgits/dbix-class/blob/64d48e1/maint/travis-ci_scripts/30_before_script.bash#L14-L25).
 
-See `perldoc CPAN`
-
----
-
-The distroprefs system of `CPAN` allows the user to specify
-extra informations and recipes in YAML files to either
-
-*   patch broken distros
-
-*   pass additional arguments to one of the four commands,
-
-*   set environment variables
-
-*   instantiate an Expect object that reads from the console, waits for some regular
-    expressions and enters some answers
-
-*   temporarily override assorted "CPAN.pm" configuration variables
-
-*   specify dependencies the original maintainer forgot
-
-*   disable the installation of an object altogether
-
-See the YAML files that come with the `CPAN` distribution in the
-`distroprefs/` directory for examples.
+See [`perldoc CPAN`](https://p3rl.org/CPAN#Configuration-for-individual-distributions-Distroprefs) for more details.
 
 Install
 =======
