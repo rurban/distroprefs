@@ -1,0 +1,11 @@
+--- a/Coro/State.xs	2026-12-13 20:00:02.357323058 +0000
++++ b/Coro/State.xs	2026-12-13 20:01:05.111812665 +0000
+@@ -3585,7 +3585,7 @@
+ 
+       if (is_coro)
+         {
+-          av_push (coro->args, SvREFCNT_inc_NN ((SV *)cb));
++          av_push (coro->args, newRV_inc ((SV *)cb)); /* a ref, a CV cannot be copied, as by a block exit with -d */
+           cb = (SV *)cv_coro_run;
+         }
+ 

@@ -1,0 +1,47 @@
+--- a/Coro/State.xs	2020-03-16 10:43:08.000000000 +0000
++++ b/Coro/State.xs	2026-12-13 19:39:30.817074352 +0000
+@@ -1282,6 +1282,20 @@
+ {
+   if (!IN_DESTRUCT)
+     {
++#if PERL_VERSION_ATLEAST (5,24,0)
++      /* Since 5.24 (perl5 e8a84ef) PL_comppad of the caller is not
++       * saved on the savestack anymore, it is restored when popping
++       * each sub context. So unwind the contexts first, as
++       * my_exit_jump does, else the SAVEt_CLEARSV/CLEARPADRANGE
++       * entries of the outer subs clear the pad of the innermost sub.
++       */
++      /* unwind all extra stacks */
++      POPSTACK_TO (PL_mainstack);
++
++      /* unwind main stack */
++      dounwind (-1);
++#endif
++
+       /* restore all saved variables and stuff */
+       LEAVE_SCOPE (0);
+       assert (PL_tmps_floor == -1);
+@@ -1290,11 +1304,13 @@
+       FREETMPS;
+       assert (PL_tmps_ix == -1);
+ 
++#if !PERL_VERSION_ATLEAST (5,24,0)
+       /* unwind all extra stacks */
+       POPSTACK_TO (PL_mainstack);
+ 
+       /* unwind main stack */
+       dounwind (-1);
++#endif
+     }
+ }
+ 
+@@ -2837,6 +2853,9 @@
+   assert (("FATAL: SLF call with illegal CV value", !CvANON (cv)));
+ 
+   if (PL_op->op_ppaddr != PL_ppaddr [OP_ENTERSUB]
++#ifdef USE_CPERL /* cperl: calls to known XS subs, since 5.22.1c */
++      && PL_op->op_ppaddr != PL_ppaddr [OP_ENTERXSSUB]
++#endif
+       && PL_op->op_ppaddr != pp_slf)
+     croak ("FATAL: Coro SLF calls can only be made normally, not via goto or any other means, caught");
+ 
