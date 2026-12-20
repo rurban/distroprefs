@@ -1,0 +1,9 @@
+diff -u a/t/basic.t b/t/basic.t
+--- a/t/basic.t	2022-10-22 01:16:46.000000000 +0200
++++ b/t/basic.t	2026-12-20 20:18:10.661678180 +0100
+@@ -87,4 +87,4 @@
+ no_warnings_ok { memoize 'q3' } 'no warnings without protype';
+ is q1(@{['a'..'z']}), 27, '$ prototype is honored';
+ is eval('q2("test")'), undef, 'empty prototype is honored';
+-like $@, qr/^Too many arguments for main::q2 /, '... with the expected error';
++like $@, qr/^Too many arguments for (?:subroutine entry )?(?:main::)?q2 /, '... with the expected error';
