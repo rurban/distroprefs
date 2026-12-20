@@ -1,0 +1,33 @@
+diff --git hax/make_argcheck_ops.c.inc hax/make_argcheck_ops.c.inc
+index ced3833..339f1af 100644
+--- hax/make_argcheck_ops.c.inc
++++ hax/make_argcheck_ops.c.inc
+@@ -26,7 +26,7 @@ static OP *S_make_croak_op(pTHX_ SV *message)
+ #endif
+ }
+ 
+-#if HAVE_PERL_VERSION(5, 26, 0)
++#if HAVE_PERL_VERSION(5, 26, 0) && !defined(USE_CPERL)
+ #  define HAVE_OP_ARGCHECK
+ 
+ #  include "make_argcheck_aux.c.inc"
+diff --git t/38pieces-infix.t t/38pieces-infix.t
+index 2b5eab5..615d470 100644
+--- t/38pieces-infix.t
++++ t/38pieces-infix.t
+@@ -18,13 +18,13 @@ BEGIN { $^H{"t::pieces/permit"} = 1; }
+    is( $ret, "eq", 'result of piecelexvarname' );
+ 
+    $ret = pieceinfix gt;
+-   is( $ret, "sgt", 'result of piecelexvarname' );
++   is( $ret, $^V =~ /c$/ ? "s_gt" : "sgt", 'result of piecelexvarname' );
+ 
+    ok( !defined eval "pieceinfix gtx",
+       'pieceinfix does not accept gtx' );
+ 
+    $ret = pieceinfixeq eq;
+-   is( $ret, "seq", 'result of piecelexvarname' );
++   is( $ret, $^V =~ /c$/ ? "s_eq" : "seq", 'result of piecelexvarname' );
+ 
+    ok( !defined eval "pieceinfixeq >",
+       'pieceinfixeq does not accept >' );
