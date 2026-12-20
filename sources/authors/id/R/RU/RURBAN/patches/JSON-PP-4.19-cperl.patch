@@ -1,0 +1,23 @@
+diff -u a/lib/JSON/PP.pm b/lib/JSON/PP.pm
+--- a/lib/JSON/PP.pm	2026-12-07 11:02:23.000000000 +0100
++++ b/lib/JSON/PP.pm	2026-12-20 20:29:35.665188534 +0100
+@@ -356,6 +356,7 @@
+                 return $self->value_to_json($obj) if ( $obj->isa('JSON::PP::Boolean') );
+ 
+                 if ( $self->{PROPS}[P_ALLOW_TAGS] and $obj->can('FREEZE') ) {
++                    no strict 'names'; # cperl: the class may be an invalid identifier
+                     my $obj_class = ref $obj || $obj;
+                     $obj = bless $obj, $obj_class;
+                     my @results = $obj->FREEZE('JSON');
+diff -u a/t/tag_encode.t b/t/tag_encode.t
+--- a/t/tag_encode.t	2026-12-07 11:02:20.000000000 +0100
++++ b/t/tag_encode.t	2026-12-20 20:25:57.336879059 +0100
+@@ -49,7 +49,7 @@
+ 
+ {
+     my $class = 'Tagged"Values';
+-    no strict 'refs';
++    no strict qw(refs names); # cperl strict names
+     *{"${class}::FREEZE"} = sub { () };
+     is $json->encode(bless {}, $class), '("Tagged\"Values")[]', 'the class name is escaped';
+ }
