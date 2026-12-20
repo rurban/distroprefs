@@ -1,0 +1,11 @@
+diff -u a/t/bless.t b/t/bless.t
+--- a/t/bless.t	2026-11-18 14:05:24.000000000 +0100
++++ b/t/bless.t	2026-12-20 20:25:53.184860486 +0100
+@@ -1,6 +1,7 @@
+ #!perl
+ 
+ use strict;
++no strict 'names'; # cperl: bless into a'b and a\\
+ use warnings;
+ 
+ use Test::More 0.60;
