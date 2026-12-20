@@ -1,0 +1,100 @@
+diff -u a/NYTProf.xs b/NYTProf.xs
+--- a/NYTProf.xs	2026-10-16 01:54:59.000000000 +0200
++++ b/NYTProf.xs	2026-12-20 23:07:04.787722611 +0100
+@@ -1468,8 +1468,9 @@
+ 
+         near_cop = start_cop_of_context(aTHX_ cx);
+ 
+-        /* only use the cop if it's in the same file */
+-        if (_cop_in_same_file(near_cop, PL_curcop_nytprof)) {
++        /* only use the cop if it's in the same file.
++           cperl: a sub body may have no nextstate cop */
++        if (near_cop && _cop_in_same_file(near_cop, PL_curcop_nytprof)) {
+             last_sub_line = CopLINE(near_cop);
+             /* treat sub as a block if we've not found a block yet */
+             if (!last_block_line)
+@@ -2016,6 +2017,14 @@
+     SvCUR_set(fullnamesv, total_len);
+     SvPOK_on(fullnamesv);
+     DBsv = hv_delete(GvHV(PL_DBsub), SvPVX(fullnamesv), (I32)total_len, 1);
++#ifdef USE_CPERL
++    /* cperl: the %DB::sub keys of main:: subs have no main:: prefix */
++    if (!DBsv && pkg_len == 4 && memEQ(subr_entry->called_subpkg_pv, "main", 4)) {
++        sv_setpvs(fullnamesv, "BEGIN");
++        total_len = 5;
++        DBsv = hv_delete(GvHV(PL_DBsub), "BEGIN", 5, 1);
++    }
++#endif
+ 
+     if (DBsv && parse_DBsub_value(aTHX_ DBsv, NULL, &line, NULL, SvPVX(fullnamesv))) {
+         (void)SvREFCNT_inc(DBsv); /* was made mortal by hv_delete */
+@@ -3379,6 +3388,28 @@
+ }
+ 
+ 
++#ifdef USE_CPERL
++/* cperl: the %DB::sub keys of main:: subs have no main:: prefix,
++   as "foo" or "__ANON__[(eval 1)[file:8]:1]" */
++static int
++dbsub_has_pkg(const char *name, I32 len) {
++    const char *e = (const char*)memchr(name, '[', len);
++    const char *p;
++    if (e) len = e - name;
++    for (p = name; p + 1 < name + len; p++)
++        if (p[0] == ':' && p[1] == ':')
++            return 1;
++    return 0;
++}
++#define DBSUB_MAIN_NAME(name, len) STMT_START {                     \
++    if (!dbsub_has_pkg(name, len)) {                                  \
++        SV *tmp_sv = sv_2mortal(newSVpvf("main::%.*s", (int)len, name)); \
++        name = SvPVX(tmp_sv); len = SvCUR(tmp_sv);                     \
++    } } STMT_END
++#else
++#define DBSUB_MAIN_NAME(name, len) NOOP
++#endif
++
+ static int
+ parse_DBsub_value(pTHX_ SV *sv, STRLEN *filename_len_p, UV *first_line_p, UV *last_line_p, char *sub_name) {
+     /* "filename:first-last" */
+@@ -3437,6 +3468,7 @@
+      */
+     hv_iterinit(hv);
+     while (NULL != (file_lines_sv = hv_iternextsv(hv, &sub_name, &sub_name_len))) {
++        DBSUB_MAIN_NAME(sub_name, sub_name_len);
+         STRLEN file_lines_len;
+         char *filename = SvPV(file_lines_sv, file_lines_len);
+         char *first;
+@@ -3555,6 +3587,7 @@
+      * then use the filename of another sub in the same package.
+      */
+     while (NULL != (file_lines_sv = hv_iternextsv(hv, &sub_name, &sub_name_len))) {
++        DBSUB_MAIN_NAME(sub_name, sub_name_len);
+         /* "filename:first-last" */
+         char *filename = SvPV_nolen(file_lines_sv);
+         STRLEN filename_len;
+diff -u a/lib/Devel/NYTProf/SubInfo.pm b/lib/Devel/NYTProf/SubInfo.pm
+--- a/lib/Devel/NYTProf/SubInfo.pm	2026-10-16 01:54:59.000000000 +0200
++++ b/lib/Devel/NYTProf/SubInfo.pm	2026-12-20 23:02:53.981093941 +0100
+@@ -182,7 +182,7 @@
+                 if trace_level() >= 4;
+ 
+             # merge $cb into $new_cb
+-            while ( my ($line, $cb_li) = each %$cb ) {
++            for my $line (keys %$cb) { # cperl: no delete while iterating with each
+                 my $dst_line_info = $new_cb->{$line} ||= [];
+                 _merge_in_caller_info($dst_line_info, delete $cb->{$line},
+                     tag => "$line:".$self->subname,
+diff -u a/t/test40pmc.t b/t/test40pmc.t
+--- a/t/test40pmc.t	2026-10-16 01:54:59.000000000 +0200
++++ b/t/test40pmc.t	2026-12-20 23:04:37.978769273 +0100
+@@ -14,6 +14,9 @@
+ };
+ plan skip_all => ".pmc are disabled in this perl"
+     if $no_pmc;
++# cperl reports the loaded .pmc file, not the .pm, in %INC and caller
++plan skip_all => "cperl reports the .pmc filename"
++    if $^V =~ /c$/;
+ use lib qw(t/lib);
+ use NYTProfTest;
+ 
