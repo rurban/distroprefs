@@ -1,0 +1,12 @@
+diff -u a/t/10-basics.t b/t/10-basics.t
+--- a/t/10-basics.t	2023-07-21 14:24:00.000000000 +0000
++++ b/t/10-basics.t	2026-12-20 14:08:41.956752963 +0000
+@@ -58,7 +58,7 @@
+ my $pre_con = $meta->effective_prereqs->requirements_for('runtime', 'conflicts');
+ is_deeply([ sort +$pre_con->required_modules ], [ qw/CPAN::Meta Scalar::Util Test::More/ ], 'The right conflicts are present');
+ is_deeply(check_requirements($pre_con, 'conflicts'), {
+-		'CPAN::Meta' => "Installed version ($CPAN::Meta::VERSION) of CPAN::Meta is in range '<= 100.0'",
++		'CPAN::Meta' => "Installed version ($CPAN::Meta::VERSION" . ($^V =~ /c$/ ? 'c' : '') . ") of CPAN::Meta is in range '<= 100.0'", # cperl: 2.150011c [cperl #113]
+ 		'Test::More' => undef,
+ 		'Scalar::Util' => sprintf("Installed version (%s) of Scalar::Util is in range '== %s'", $scalar_version, $scalar_version),
+ 	}, 'Conflicts give the right errors');

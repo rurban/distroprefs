@@ -1,0 +1,30 @@
+diff -u a/xs/HasMethods.xs b/xs/HasMethods.xs
+--- a/xs/HasMethods.xs	2026-10-01 00:33:23.000000000 +0000
++++ b/xs/HasMethods.xs	2026-12-20 14:13:33.853515008 +0000
+@@ -12,6 +12,8 @@
+     I32   method_name_len;
+     SV   *method;
+     HV   *symbols;
++    AV   *stale = (AV*)sv_2mortal((SV*)newAV());
++    SSize_t i;
+ 
+     symbols = mop_get_all_package_symbols(stash, TYPE_FILTER_CODE);
+     sv_2mortal((SV*)symbols);
+@@ -38,9 +40,15 @@
+             continue;
+         }
+ 
+-        /* delete $map->{$method_name} */
+-        (void)hv_delete(map, method_name, method_name_len, G_DISCARD);
++        /* delete $map->{$method_name} after the loop: cperl forbids
++           changing a hash while iterating over it */
++        av_push(stale, newSVpvn_flags(method_name,
++            method_name_len < 0 ? -method_name_len : method_name_len,
++            method_name_len < 0 ? SVf_UTF8 : 0));
+     }
++    for (i = 0; i <= AvFILLp(stale); i++) {
++        (void)hv_delete_ent(map, AvARRAY(stale)[i], G_DISCARD, 0);
++    }
+ }
+ 
+ MODULE = Class::MOP::Mixin::HasMethods   PACKAGE = Class::MOP::Mixin::HasMethods

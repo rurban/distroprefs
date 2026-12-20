@@ -1,0 +1,12 @@
+diff -u a/t/accessor-weaken.t b/t/accessor-weaken.t
+--- a/t/accessor-weaken.t	2021-01-11 22:27:24.000000000 +0000
++++ b/t/accessor-weaken.t	2026-12-20 14:01:36.444390459 +0000
+@@ -57,6 +57,8 @@
+ 
+ 
+ # test readonly SVs
++# cperl: an inlined mk_ref() keeps its constant alive in the caller
++no if eval { require inline; 1 }, "inline";
+ sub mk_ref { \ 'yay' };
+ my $foo_ro = eval { Foo->new(one => mk_ref()) };
+ if ("$]" < 5.008_003) {

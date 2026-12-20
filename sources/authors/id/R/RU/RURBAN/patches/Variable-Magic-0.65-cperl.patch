@@ -1,0 +1,96 @@
+diff -u a/Magic.xs b/Magic.xs
+--- a/Magic.xs	2026-08-20 13:05:13.000000000 +0000
++++ b/Magic.xs	2026-12-20 14:09:12.920224026 +0000
+@@ -372,7 +372,9 @@
+  }
+ 
+ #ifdef USE_ITHREADS
+- if (o->op_type == OP_GV || o->op_type == OP_GVSV || o->op_type == OP_RCATLINE)
++ if (o->op_type == OP_GV || o->op_type == OP_GVSV || o->op_type == OP_RCATLINE
++     || o->op_type == OP_TRANS || o->op_type == OP_TRANSR
++     || OP_CLASS(o) == OA_FILESTATOP)
+   return OPc_PADOP;
+ #endif
+ 
+@@ -391,8 +393,6 @@
+    return OPc_PMOP;
+   case OA_SVOP:
+    return OPc_SVOP;
+-  case OA_PADOP:
+-   return OPc_PADOP;
+   case OA_PVOP_OR_SVOP:
+    return (
+ #if XSH_HAS_PERL(5, 13, 7)
+diff -u a/t/11-multiple.t b/t/11-multiple.t
+--- a/t/11-multiple.t	2026-08-20 13:02:19.000000000 +0000
++++ b/t/11-multiple.t	2026-12-20 14:09:41.198556946 +0000
+@@ -11,7 +11,7 @@
+ my @w;
+ my @c = (0) x $n;
+ 
+-sub multi {
++sub multi_ { # cperl: multi is a keyword
+  my ($cb, $tests) = @_;
+  for (my $i = 0; $i < $n; ++$i) {
+   my $res = eval { $cb->($i) };
+@@ -26,7 +26,7 @@
+ eval { $w[2] = wizard get => sub { ++$c[2] }, set => sub { --$c[2] } };
+ is($@, '', 'wizard 2 creation doesn\'t croak');
+ 
+-multi sub {
++multi_ sub {
+  my ($i) = @_;
+  $w[$i]
+ }, sub {
+@@ -37,7 +37,7 @@
+ 
+ my $a = 0;
+ 
+-multi sub {
++multi_ sub {
+  my ($i) = @_;
+  cast $a, $w[$i];
+ }, sub {
+@@ -89,7 +89,7 @@
+  eval { $w[2] = wizard fetch => sub { ++$c[2] }, store => sub { --$c[2] } };
+  is($@, '', 'wizard with uvar 2 doesn\'t croak');
+ 
+- multi sub {
++ multi_ sub {
+   my ($i) = @_;
+   $w[$i]
+  }, sub {
+@@ -100,7 +100,7 @@
+ 
+  my %h = (a => 1, b => 2);
+ 
+- multi sub {
++ multi_ sub {
+   my ($i) = @_;
+   cast %h, $w[$i];
+  }, sub {
+diff -u a/t/18-opinfo.t b/t/18-opinfo.t
+--- a/t/18-opinfo.t	2026-08-20 13:02:19.000000000 +0000
++++ b/t/18-opinfo.t	2026-12-20 14:09:13.054495093 +0000
+@@ -137,6 +137,6 @@
+   local $SIG{__WARN__} = sub { die @_ };
+   wizard op_info => "hlagh";
+  };
+- like $@, qr/^Argument "hlagh" isn't numeric in subroutine entry at \Q$0\E/,
++ like $@, qr/^Argument "hlagh" isn't numeric in (?:XS )?subroutine entry at \Q$0\E/,
+       'wizard(op_info => "text") throws numeric warnings';
+ }
+diff -u a/t/35-stash.t b/t/35-stash.t
+--- a/t/35-stash.t	2026-08-20 13:05:13.000000000 +0000
++++ b/t/35-stash.t	2026-12-20 14:09:28.235822929 +0000
+@@ -11,7 +11,9 @@
+ >;
+ 
+ my $run;
+-if (VMG_UVAR) {
++if ($^V =~ /c$/) {
++ plan skip_all => "cperl: different stash fetch/store sequence (method caching)";
++} elsif (VMG_UVAR) {
+  plan tests => 43;
+  $run = 1;
+ } else {

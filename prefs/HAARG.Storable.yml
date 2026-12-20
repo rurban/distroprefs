@@ -1,0 +1,8 @@
+---
+comment: "cperl: the CVE-2015-1592 SECURITY warning is printed directly to stderr, only with -w"
+match:
+  distribution: "HAARG/Storable-3\.41"
+  perlconfig:
+    usecperl: "define"
+patches:
+  - "RURBAN/patches/Storable-3.41-cperl.patch"

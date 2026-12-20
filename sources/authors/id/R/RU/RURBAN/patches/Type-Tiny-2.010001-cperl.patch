@@ -1,0 +1,126 @@
+diff -u a/Makefile.PL b/Makefile.PL
+--- a/Makefile.PL	2026-01-06 22:04:05.000000000 +0000
++++ b/Makefile.PL	2026-12-20 14:17:59.719239579 +0000
+@@ -228,10 +228,6 @@
+ 		}
+ 	}
+ 	
+-	if ( $ENV{AUTOMATED_TESTING} and "$^V" =~ /c$/ ) {
+-		print "cperl unsupported by test suite (the vast majority of the distribution should still work)\n";
+-		exit(0);
+-	}
+ 
+ };
+ for my $stage (keys %{$meta->{prereqs}})
+diff -u a/lib/Type/Parser.pm b/lib/Type/Parser.pm
+--- a/lib/Type/Parser.pm	2026-01-06 22:04:05.000000000 +0000
++++ b/lib/Type/Parser.pm	2026-12-20 14:16:57.679945911 +0000
+@@ -99,6 +99,7 @@
+ 		
+ 		if ( $node->{type} eq "slurpy" ) {
+ 			require Types::Standard;
++			no warnings "shadow"; # cperl
+ 			return Types::Standard::Slurpy()->of( _eval_type( $node->{of}, $reg ) );
+ 		}
+ 		
+diff -u a/lib/Type/Tiny/ConstrainedObject.pm b/lib/Type/Tiny/ConstrainedObject.pm
+--- a/lib/Type/Tiny/ConstrainedObject.pm	2026-01-06 22:04:05.000000000 +0000
++++ b/lib/Type/Tiny/ConstrainedObject.pm	2026-12-20 14:16:57.682416730 +0000
+@@ -63,6 +63,7 @@
+ 		}
+ 		else {
+ 			require Types::Standard;
++			no warnings "shadow"; # cperl
+ 			my $type =
+ 				Types::Standard::is_RegexpRef( $constraint )
+ 				? Types::Standard::StrMatch()->of( $constraint )
+diff -u a/lib/Types/Standard/ArrayRef.pm b/lib/Types/Standard/ArrayRef.pm
+--- a/lib/Types/Standard/ArrayRef.pm	2026-01-06 22:04:05.000000000 +0000
++++ b/lib/Types/Standard/ArrayRef.pm	2026-12-20 14:16:54.112503107 +0000
+@@ -1,5 +1,6 @@
+ # INTERNAL MODULE: guts for ArrayRef type from Types::Standard.
+ 
++no warnings 'shadow'; # cperl: sub Types::Standard::ArrayRef masks the package
+ package Types::Standard::ArrayRef;
+ 
+ use 5.008001;
+diff -u a/lib/Types/Standard/CycleTuple.pm b/lib/Types/Standard/CycleTuple.pm
+--- a/lib/Types/Standard/CycleTuple.pm	2026-01-06 22:04:05.000000000 +0000
++++ b/lib/Types/Standard/CycleTuple.pm	2026-12-20 14:16:54.115434270 +0000
+@@ -1,5 +1,6 @@
+ # INTERNAL MODULE: guts for CycleTuple type from Types::Standard.
+ 
++no warnings 'shadow'; # cperl: sub Types::Standard::CycleTuple masks the package
+ package Types::Standard::CycleTuple;
+ 
+ use 5.008001;
+diff -u a/lib/Types/Standard/Dict.pm b/lib/Types/Standard/Dict.pm
+--- a/lib/Types/Standard/Dict.pm	2026-01-06 22:04:05.000000000 +0000
++++ b/lib/Types/Standard/Dict.pm	2026-12-20 14:16:54.118200882 +0000
+@@ -1,5 +1,6 @@
+ # INTERNAL MODULE: guts for Dict type from Types::Standard.
+ 
++no warnings 'shadow'; # cperl: sub Types::Standard::Dict masks the package
+ package Types::Standard::Dict;
+ 
+ use 5.008001;
+diff -u a/lib/Types/Standard/HashRef.pm b/lib/Types/Standard/HashRef.pm
+--- a/lib/Types/Standard/HashRef.pm	2026-01-06 22:04:05.000000000 +0000
++++ b/lib/Types/Standard/HashRef.pm	2026-12-20 14:16:54.121035534 +0000
+@@ -1,5 +1,6 @@
+ # INTERNAL MODULE: guts for HashRef type from Types::Standard.
+ 
++no warnings 'shadow'; # cperl: sub Types::Standard::HashRef masks the package
+ package Types::Standard::HashRef;
+ 
+ use 5.008001;
+diff -u a/lib/Types/Standard/Map.pm b/lib/Types/Standard/Map.pm
+--- a/lib/Types/Standard/Map.pm	2026-01-06 22:04:05.000000000 +0000
++++ b/lib/Types/Standard/Map.pm	2026-12-20 14:16:54.123469403 +0000
+@@ -1,5 +1,6 @@
+ # INTERNAL MODULE: guts for Map type from Types::Standard.
+ 
++no warnings 'shadow'; # cperl: sub Types::Standard::Map masks the package
+ package Types::Standard::Map;
+ 
+ use 5.008001;
+diff -u a/lib/Types/Standard/ScalarRef.pm b/lib/Types/Standard/ScalarRef.pm
+--- a/lib/Types/Standard/ScalarRef.pm	2026-01-06 22:04:05.000000000 +0000
++++ b/lib/Types/Standard/ScalarRef.pm	2026-12-20 14:16:54.126019793 +0000
+@@ -1,5 +1,6 @@
+ # INTERNAL MODULE: guts for ScalarRef type from Types::Standard.
+ 
++no warnings 'shadow'; # cperl: sub Types::Standard::ScalarRef masks the package
+ package Types::Standard::ScalarRef;
+ 
+ use 5.008001;
+diff -u a/lib/Types/Standard/StrMatch.pm b/lib/Types/Standard/StrMatch.pm
+--- a/lib/Types/Standard/StrMatch.pm	2026-01-06 22:04:05.000000000 +0000
++++ b/lib/Types/Standard/StrMatch.pm	2026-12-20 14:16:54.128556923 +0000
+@@ -1,5 +1,6 @@
+ # INTERNAL MODULE: guts for StrMatch type from Types::Standard.
+ 
++no warnings 'shadow'; # cperl: sub Types::Standard::StrMatch masks the package
+ package Types::Standard::StrMatch;
+ 
+ use 5.008001;
+diff -u a/lib/Types/Standard/Tied.pm b/lib/Types/Standard/Tied.pm
+--- a/lib/Types/Standard/Tied.pm	2026-01-06 22:04:05.000000000 +0000
++++ b/lib/Types/Standard/Tied.pm	2026-12-20 14:16:54.130767660 +0000
+@@ -1,5 +1,6 @@
+ # INTERNAL MODULE: guts for Tied type from Types::Standard.
+ 
++no warnings 'shadow'; # cperl: sub Types::Standard::Tied masks the package
+ package Types::Standard::Tied;
+ 
+ use 5.008001;
+diff -u a/lib/Types/Standard/Tuple.pm b/lib/Types/Standard/Tuple.pm
+--- a/lib/Types/Standard/Tuple.pm	2026-01-06 22:04:05.000000000 +0000
++++ b/lib/Types/Standard/Tuple.pm	2026-12-20 14:16:54.133051268 +0000
+@@ -1,5 +1,6 @@
+ # INTERNAL MODULE: guts for Tuple type from Types::Standard.
+ 
++no warnings 'shadow'; # cperl: sub Types::Standard::Tuple masks the package
+ package Types::Standard::Tuple;
+ 
+ use 5.008001;
