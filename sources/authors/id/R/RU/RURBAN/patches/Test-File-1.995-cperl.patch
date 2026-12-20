@@ -1,0 +1,12 @@
+diff -u a/t/test_files.t b/t/test_files.t
+--- a/t/test_files.t	2025-04-14 01:56:59.000000000 +0200
++++ b/t/test_files.t	2026-12-20 20:18:35.816725277 +0100
+@@ -67,7 +67,7 @@
+ 	};
+ 
+ subtest readable_fails => sub { SKIP: {
+-	skip "Superuser has special privileges", 2, is_unix_superuser();
++	skip "Superuser has special privileges", 2 if is_unix_superuser();
+ 	test_out( 'not ok 1 - non_readable is readable' );
+ 	test_diag("file [non_readable] is not readable");
+ 	test_diag("  Failed test 'non_readable is readable'");
