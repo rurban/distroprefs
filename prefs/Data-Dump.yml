@@ -9,7 +9,7 @@ patches:
 ---
 comment: "no strict names"
 match:
-  distribution: "Data-Dump-1\."
+  distribution: "Data-Dump-1\.2[0-3]\b"
   perlconfig:
     version: "^5\.(2[789]|3)"
     usecperl: "define"
