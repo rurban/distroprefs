@@ -1,0 +1,105 @@
+diff -u a/lib/version/regex.pm b/lib/version/regex.pm
+--- a/lib/version/regex.pm	2026-04-12 23:01:52.000000000 +0200
++++ b/lib/version/regex.pm	2026-12-20 22:53:38.218417911 +0100
+@@ -47,7 +47,7 @@
+ # Alpha suffix part of lax version number syntax.  Acts like a
+ # dotted-decimal part.
+ 
+-my $LAX_ALPHA_PART = qr/_[0-9]+/;
++my $LAX_ALPHA_PART = qr/(?:_[0-9]+c?|c?)/; # cperl c suffix
+ 
+ #--------------------------------------------------------------------------#
+ # Strict version regexp definitions
+@@ -56,13 +56,13 @@
+ # Strict decimal version number.
+ 
+ our $STRICT_DECIMAL_VERSION =
+-    qr/ $STRICT_INTEGER_PART $FRACTION_PART? /x;
++    qr/ $STRICT_INTEGER_PART $FRACTION_PART? c? /x;
+ 
+ # Strict dotted-decimal version number.  Must have both leading "v" and
+ # at least three parts, to avoid confusion with decimal syntax.
+ 
+ our $STRICT_DOTTED_DECIMAL_VERSION =
+-    qr/ v $STRICT_INTEGER_PART $STRICT_DOTTED_DECIMAL_PART{2,} /x;
++    qr/ v $STRICT_INTEGER_PART $STRICT_DOTTED_DECIMAL_PART{2,} c? /x;
+ 
+ # Complete strict version number syntax -- should generally be used
+ # anchored: qr/ \A $STRICT \z /x
+diff -u a/vutil/vutil.c b/vutil/vutil.c
+--- a/vutil/vutil.c	2026-04-12 22:57:33.000000000 +0200
++++ b/vutil/vutil.c	2026-12-20 22:53:32.964165066 +0100
+@@ -7,6 +7,11 @@
+ 
+ #define VERSION_MAX 0x7FFFFFFF
+ 
++#ifdef USE_CPERL
++/* The cperl version suffix: 5c, 1.0c, 1.2.3c, v1.2.3c. Only after a digit */
++#  define IS_CPERL_SUFFIX(p) (*(p) == 'c' && isDIGIT((p)[-1]))
++#endif
++
+ #ifndef STRLENs
+ #  define STRLENs(s)  (sizeof("" s "") - 1)
+ #endif
+@@ -186,6 +191,11 @@
+                 BADVERSION(s,errstr,"Invalid version format (misplaced underscore)");
+             }
+         }
++#ifdef USE_CPERL
++        else if (IS_CPERL_SUFFIX(d)) {
++            goto version_prescan_finish;
++        }
++#endif
+         else {
+             /* anything else after integer part is just invalid data */
+             BADVERSION(s,errstr,"Invalid version format (non-numeric data)");
+@@ -229,6 +239,11 @@
+     }
+ 
+ version_prescan_finish:
++#ifdef USE_CPERL
++    /* not after a v-string with only one part, as v1c */
++    if (d > s && IS_CPERL_SUFFIX(d) && (*s != 'v' || saw_decimal))
++        d++;
++#endif
+     while (isSPACE(*d))
+         d++;
+ 
+@@ -329,7 +344,11 @@
+ 
+     while (isDIGIT(*pos) || *pos == '_')
+         pos++;
+-    if (!isALPHA(*pos)) {
++    if (!isALPHA(*pos)
++#ifdef USE_CPERL
++        || (pos > s && IS_CPERL_SUFFIX(pos))
++#endif
++        ) {
+         I32 rev;
+ 
+         for (;;) {
+@@ -412,6 +431,13 @@
+                 s = ++pos;
+             else if ( isDIGIT(*pos) )
+                 s = pos;
++#ifdef USE_CPERL
++            else if ( IS_CPERL_SUFFIX(pos) ) {
++                s = ++pos;
++                (void)hv_stores(MUTABLE_HV(hv), "cperl", newSViv(1));
++                break;
++            }
++#endif
+             else {
+                 s = pos;
+                 break;
+@@ -1077,6 +1103,10 @@
+         for ( len = 2 - len; len != 0; len-- )
+             sv_catpvs(sv,".0");
+     }
++#ifdef USE_CPERL
++    if ( hv_exists(MUTABLE_HV(vs), "cperl", 5) )
++        sv_catpvs(sv,"c");
++#endif
+     return sv;
+ }
+ 
