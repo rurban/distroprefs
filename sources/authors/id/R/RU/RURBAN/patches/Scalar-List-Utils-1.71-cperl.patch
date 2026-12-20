@@ -1,0 +1,158 @@
+diff -u a/ListUtil.xs b/ListUtil.xs
+--- a/ListUtil.xs	2025-07-30 08:20:00.000000000 +0000
++++ b/ListUtil.xs	2026-12-20 14:03:03.416349891 +0000
+@@ -190,6 +190,18 @@
+     return ACC_NV;
+ }
+ 
++/* cperl stores the %DB::sub keys of main:: subs without "main::" */
++#ifdef USE_CPERL
++#  define DBSUB_PREFIX(hv) ((hv) == PL_defstash ? sv_2mortal(newSVpvs("")) : dbsub_prefix(aTHX_ hv))
++#else
++#  define DBSUB_PREFIX(hv) dbsub_prefix(aTHX_ hv)
++#endif
++static SV* dbsub_prefix(pTHX_ HV* hv) {
++    SV* sv = sv_2mortal(newSVpvn_flags(HvNAME(hv), HvNAMELEN_get(hv), HvNAMEUTF8(hv) ? SVf_UTF8 : 0));
++    sv_catpvn(sv, "::", 2);
++    return sv;
++}
++
+ /* Magic for set_subname */
+ static MGVTBL subname_vtbl;
+ 
+@@ -1951,7 +1963,7 @@
+     STRLEN namelen;
+     const char* nameptr = SvPV(name, namelen);
+     int utf8flag = SvUTF8(name);
+-#if PERL_VERSION_LT(5, 41, 3) || PERL_VERSION_GT(5, 41, 5)
++#if (PERL_VERSION_LT(5, 41, 3) || PERL_VERSION_GT(5, 41, 5)) && !defined(PERL_NO_QUOTE_PKGSEPERATOR)
+     int quotes_seen = 0;
+     bool need_subst = FALSE;
+ #endif
+@@ -1977,12 +1989,12 @@
+         if (s > nameptr && *s == ':' && s[-1] == ':') {
+             end = s - 1;
+             begin = ++s;
+-#if PERL_VERSION_LT(5, 41, 3) || PERL_VERSION_GT(5, 41, 5)
++#if (PERL_VERSION_LT(5, 41, 3) || PERL_VERSION_GT(5, 41, 5)) && !defined(PERL_NO_QUOTE_PKGSEPERATOR)
+             if (quotes_seen)
+                 need_subst = TRUE;
+ #endif
+         }
+-#if PERL_VERSION_LT(5, 41, 3) || PERL_VERSION_GT(5, 41, 5)
++#if (PERL_VERSION_LT(5, 41, 3) || PERL_VERSION_GT(5, 41, 5)) && !defined(PERL_NO_QUOTE_PKGSEPERATOR)
+         else if (s > nameptr && *s != '\0' && s[-1] == '\'') {
+             end = s - 1;
+             begin = s;
+@@ -1993,7 +2005,7 @@
+     }
+     s--;
+     if (end) {
+-#if PERL_VERSION_LT(5, 41, 3) || PERL_VERSION_GT(5, 41, 5)
++#if (PERL_VERSION_LT(5, 41, 3) || PERL_VERSION_GT(5, 41, 5)) && !defined(PERL_NO_QUOTE_PKGSEPERATOR)
+         SV* tmp;
+         if (need_subst) {
+             STRLEN length = end - nameptr + quotes_seen - (*end == '\'' ? 1 : 0);
+@@ -2028,8 +2040,7 @@
+         HV* oldhv = GvSTASH(oldgv);
+ 
+         if (oldhv) {
+-            SV* old_full_name = sv_2mortal(newSVpvn_flags(HvNAME(oldhv), HvNAMELEN_get(oldhv), HvNAMEUTF8(oldhv) ? SVf_UTF8 : 0));
+-            sv_catpvn(old_full_name, "::", 2);
++            SV* old_full_name = DBSUB_PREFIX(oldhv);
+             sv_catpvn_flags(old_full_name, GvNAME(oldgv), GvNAMELEN(oldgv), GvNAMEUTF8(oldgv) ? SV_CATUTF8 : SV_CATBYTES);
+ 
+             old_data = hv_fetch_ent(DBsub, old_full_name, 0, 0);
+@@ -2037,8 +2048,7 @@
+ 
+         if (old_data && HeVAL(old_data)) {
+             SV* old_val = HeVAL(old_data);
+-            SV* new_full_name = sv_2mortal(newSVpvn_flags(HvNAME(stash), HvNAMELEN_get(stash), HvNAMEUTF8(stash) ? SVf_UTF8 : 0));
+-            sv_catpvn(new_full_name, "::", 2);
++            SV* new_full_name = DBSUB_PREFIX(stash);
+             sv_catpvn_flags(new_full_name, nameptr, s - nameptr, utf8flag ? SV_CATUTF8 : SV_CATBYTES);
+             SvREFCNT_inc(old_val);
+             if (!hv_store_ent(DBsub, new_full_name, old_val, 0))
+diff -u a/t/exotic_names.t b/t/exotic_names.t
+--- a/t/exotic_names.t	2025-07-30 08:20:00.000000000 +0000
++++ b/t/exotic_names.t	2026-12-20 14:03:12.416843755 +0000
+@@ -45,7 +45,8 @@
+         ),
+     );
+ 
+-    $expected =~ s/'/::/g if $] < 5.041_003 || $] >= 5.041_006;
++    # cperl does not expand the ' package separator [cperl #233]
++    $expected =~ s/'/::/g if ($] < 5.041_003 || $] >= 5.041_006) and $^V !~ /c$/;
+ 
+     # this is apparently how things worked before 5.16
+     utf8::encode($expected) if $] < 5.016 and $ord > 255;
+@@ -69,7 +70,8 @@
+ 
+ my @ordinal = (
+     # 5.14 is the first perl to start properly handling \0 in identifiers
+-    ($] >= 5.014 ? ( 0 ) : ()),
++    # cperl disallows \0 in identifiers [cperl #233]
++    ($] >= 5.014 && $^V !~ /c$/ ? ( 0 ) : ()),
+     1 .. 38,
+     # single quote ' separators are deprecated in 5.37.9, removed in 5.41.3, readded in 5.41.6
+     ($] < 5.037_009 || $] >= 5.041_006 ? ( 39 ) : ()),
+@@ -85,7 +87,7 @@
+ 
+ my $legal_ident_char = join('',
+     "A-Z_a-z0-9",
+-    ($] < 5.037_009 || $] >= 5.041_006 ? q['] : ()),
++    ($] < 5.037_009 || $] >= 5.041_006) && $^V !~ /c$/ ? q['] : (),
+     ($] > 5.008 ? (
+         map chr, 0x100, 0x498
+     ) : ()),
+@@ -114,6 +116,7 @@
+         $expected = "aliased::native::$fullname";
+         {
+           no strict 'refs';
++          no if $^V =~ /c$/, strict => 'names'; # [cperl #282]
+           *palatable:: = *{"aliased::native::${pkg}::"};
+           # now palatable:: literally means aliased::native::${pkg}::
+           my $encoded_sub = $subname;
+diff -u a/t/head-tail.t b/t/head-tail.t
+--- a/t/head-tail.t	2026-12-04 16:05:37.000000000 +0000
++++ b/t/head-tail.t	2026-12-20 14:02:05.340529805 +0000
+@@ -52,7 +52,7 @@
+ is( scalar @ary, 0 );
+ 
+ eval '@ary = head';
+-like( $@, qr{^Not enough arguments for List::Util::head} );
++like( $@, qr{^Not enough arguments for (?:XS subroutine entry )?List::Util::head} );
+ 
+ @ary = head 4, ( 4, 5, 6 );
+ is( scalar @ary, 3 );
+@@ -94,7 +94,7 @@
+ is( scalar @ary, 0 );
+ 
+ eval '@ary = tail';
+-like( $@, qr{^Not enough arguments for List::Util::tail} );
++like( $@, qr{^Not enough arguments for (?:XS subroutine entry )?List::Util::tail} );
+ 
+ # Assert that head() and tail() return copies, not aliases
+ {
+diff -u a/t/subname.t b/t/subname.t
+--- a/t/subname.t	2022-02-16 12:40:34.000000000 +0000
++++ b/t/subname.t	2026-12-20 14:03:36.786456869 +0000
+@@ -29,7 +29,8 @@
+ my $x = set_subname foo => sub { (caller 0)[3] };
+ my $line = __LINE__ - 1;
+ my $file = __FILE__;
+-my $anon = $DB::sub{"main::__ANON__[${file}:${line}]"};
++# cperl stores %DB::sub keys of main:: subs without "main::"
++my $anon = $DB::sub{($^V =~ /c$/ ? "" : "main::") . "__ANON__[${file}:${line}]"};
+ 
+ is($x->(), "main::foo");
+ 
+@@ -51,7 +52,7 @@
+       ::is($x->(), "Blork::Dynamic $_");
+   }
+ 
+-  ::is($DB::sub{"main::foo"}, $anon);
++  ::is($DB::sub{$^V =~ /c$/ ? "foo" : "main::foo"}, $anon);
+ 
+   for (4 .. 5) {
+       ::is($DB::sub{"Blork::Dynamic $_"}, $anon);

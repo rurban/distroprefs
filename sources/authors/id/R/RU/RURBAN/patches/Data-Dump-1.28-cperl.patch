@@ -1,0 +1,9 @@
+diff -u a/t/dump.t b/t/dump.t
+--- a/t/dump.t	2026-11-18 20:06:30.000000000 +0000
++++ b/t/dump.t	2026-12-20 14:15:02.811451587 +0000
+@@ -68,4 +68,5 @@
+ # stranger stuff
+ ok(dump({ a => \&Data::Dump::dump, aa => do {require Symbol; Symbol::gensym()}}),
+    "do {\n  require Symbol;\n  { a => sub { ... }, aa => Symbol::gensym() };\n}");
++BEGIN { strict->unimport("names") if $^V =~ /c$/ } # [cperl #376]
+ ok(dump(bless{}, "foo=bar"), 'bless({}, "foo=bar")');

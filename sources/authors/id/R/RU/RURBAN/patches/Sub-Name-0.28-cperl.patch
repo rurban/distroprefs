@@ -1,0 +1,137 @@
+diff -u a/Name.xs b/Name.xs
+--- a/Name.xs	2024-12-15 20:57:46.000000000 +0000
++++ b/Name.xs	2026-12-20 14:10:12.655087298 +0000
+@@ -56,6 +56,18 @@
+ #define sv_catpvn_flags(b,n,l,f) sv_catpvn(b,n,l)
+ #endif
+ 
++/* cperl stores the %DB::sub keys of main:: subs without "main::" */
++#ifdef USE_CPERL
++#  define DBSUB_PREFIX(hv) ((hv) == PL_defstash ? sv_2mortal(newSVpvs("")) : dbsub_prefix(aTHX_ hv))
++#else
++#  define DBSUB_PREFIX(hv) dbsub_prefix(aTHX_ hv)
++#endif
++static SV* dbsub_prefix(pTHX_ HV* hv) {
++	SV* sv = sv_2mortal(newSVpvn_flags(HvNAME(hv), HvNAMELEN_get(hv), HvNAMEUTF8(hv) ? SVf_UTF8 : 0));
++	sv_catpvn(sv, "::", 2);
++	return sv;
++}
++
+ MODULE = Sub::Name  PACKAGE = Sub::Name
+ 
+ PROTOTYPES: DISABLE
+@@ -101,12 +113,14 @@
+ 			if (quotes_seen)
+ 				need_subst = TRUE;
+ 		}
++#ifndef PERL_NO_QUOTE_PKGSEPERATOR /* cperl does not expand the perl4 ' pkg separator */
+ 		else if (s > nameptr && *s != '\0' && s[-1] == '\'') {
+ 			end = s - 1;
+ 			begin = s;
+ 			if (quotes_seen++)
+ 				need_subst = TRUE;
+ 		}
++#endif
+ 	}
+ 	s--;
+ 	if (end) {
+@@ -141,15 +155,13 @@
+ 
+ 		GV* oldgv = CvGV(cv);
+ 		HV* oldhv = GvSTASH(oldgv);
+-		SV* old_full_name = sv_2mortal(newSVpvn_flags(HvNAME(oldhv), HvNAMELEN_get(oldhv), HvNAMEUTF8(oldhv) ? SVf_UTF8 : 0));
+-		sv_catpvn(old_full_name, "::", 2);
++		SV* old_full_name = DBSUB_PREFIX(oldhv);
+ 		sv_catpvn_flags(old_full_name, GvNAME(oldgv), GvNAMELEN(oldgv), GvNAMEUTF8(oldgv) ? SV_CATUTF8 : SV_CATBYTES);
+ 
+ 		old_data = hv_fetch_ent(DBsub, old_full_name, 0, 0);
+ 
+ 		if (old_data && HeVAL(old_data)) {
+-			SV* new_full_name = sv_2mortal(newSVpvn_flags(HvNAME(stash), HvNAMELEN_get(stash), HvNAMEUTF8(stash) ? SVf_UTF8 : 0));
+-			sv_catpvn(new_full_name, "::", 2);
++			SV* new_full_name = DBSUB_PREFIX(stash);
+ 			sv_catpvn_flags(new_full_name, nameptr, s - nameptr, utf8flag ? SV_CATUTF8 : SV_CATBYTES);
+ 			SvREFCNT_inc(HeVAL(old_data));
+ 			if (hv_store_ent(DBsub, new_full_name, HeVAL(old_data), 0) != NULL)
+diff -u a/t/exotic_names.t b/t/exotic_names.t
+--- a/t/exotic_names.t	2024-12-15 20:57:46.000000000 +0000
++++ b/t/exotic_names.t	2026-12-20 14:10:17.562157175 +0000
+@@ -46,7 +46,8 @@
+         ),
+     );
+ 
+-    $expected =~ s/'/::/g;
++    # cperl does not expand the ' package separator [cperl #233]
++    $expected =~ s/'/::/g unless $^V =~ /c$/;
+ 
+     # this is apparently how things worked before 5.16
+     utf8::encode($expected) if "$]" < 5.016 and $ord > 255;
+@@ -72,7 +73,7 @@
+ 
+ # 5.14 is the first perl to start properly handling \0 in identifiers
+ unshift @ordinal, 0
+-    unless "$]" < 5.014;
++    unless "$]" < 5.014 or $^V =~ /c$/; # cperl disallows \0 in identifiers [cperl #233]
+ 
+ # Unicode in 5.6 is not sane (crashes etc)
+ push @ordinal,
+@@ -82,7 +83,7 @@
+     0x1f4a9,  # PILE OF POO
+     unless "$]" < 5.008;
+ 
+-my $legal_ident_char = "A-Z_a-z0-9'";
++my $legal_ident_char = $^V =~ /c$/ ? "A-Z_a-z0-9" : "A-Z_a-z0-9'";
+ $legal_ident_char .= join '', map chr, 0x100, 0x498
+     unless "$]" < 5.008;
+ 
+@@ -102,7 +103,7 @@
+   SKIP: {
+     skip 'single quote as a package separator has been '.
+         ("$]" > 5.041001 ? 'removed' : 'deprecated'), 3
+-        if $ord == 39 and "$]" > 5.037009;
++        if $ord == 39 and "$]" > 5.037009 and $^V !~ /c$/;
+ 
+     if ( chr($ord) =~ m/^[$legal_ident_char]$/o ) { # compile directly
+         $expected = "native::$fullname";
+@@ -112,6 +113,7 @@
+         $expected = "aliased::native::$fullname";
+         {
+           no strict 'refs';
++          no if $^V =~ /c$/, strict => 'names'; # [cperl #282]
+           *palatable:: = *{"aliased::native::${pkg}::"};
+           # now palatable:: literally means aliased::native::${pkg}::
+           my $encoded_sub = $subname;
+diff -u a/t/quotes-bug.t b/t/quotes-bug.t
+--- a/t/quotes-bug.t	2024-12-15 20:57:46.000000000 +0000
++++ b/t/quotes-bug.t	2026-12-20 14:10:29.549496591 +0000
+@@ -9,6 +9,8 @@
+   if "$]" > 5.041001;
+ plan skip_all => 'single quote as a package separator has been deprecated'
+   if "$]" > 5.037009;
++plan skip_all => 'cperl does not expand the single quote package separator'
++  if $^V =~ /c$/;
+ 
+ my $sub = sub { (caller(0))[3] };
+ subname "foo::quz'bar::baz", $sub;
+diff -u a/t/smoke.t b/t/smoke.t
+--- a/t/smoke.t	2024-12-15 20:57:46.000000000 +0000
++++ b/t/smoke.t	2026-12-20 14:10:29.547464196 +0000
+@@ -10,7 +10,8 @@
+ my $x = subname foo => sub { (caller 0)[3] };
+ my $line = __LINE__ - 1;
+ my $file = __FILE__;
+-my $anon = $DB::sub{"main::__ANON__[${file}:${line}]"};
++# cperl stores %DB::sub keys of main:: subs without "main::"
++my $anon = $DB::sub{($^V =~ /c$/ ? "" : "main::") . "__ANON__[${file}:${line}]"};
+ 
+ is($x->(), "main::foo");
+ 
+@@ -31,7 +32,7 @@
+     ::is($x->(), "Blork::Dynamic $_");
+ }
+ 
+-::is($DB::sub{"main::foo"}, $anon);
++::is($DB::sub{$^V =~ /c$/ ? "foo" : "main::foo"}, $anon);
+ 
+ for (4 .. 5) {
+     ::is($DB::sub{"Blork::Dynamic $_"}, $anon);

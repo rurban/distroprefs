@@ -1,4 +1,12 @@
 ---
+comment: "strict names: bless {}, 'foo=bar' [cperl #376]"
+match:
+  distribution: "Data-Dump-1\.28"
+  perlconfig:
+    usecperl: "define"
+patches:
+  - "RURBAN/patches/Data-Dump-1.28-cperl.patch"
+---
 comment: "no strict names"
 match:
   distribution: "Data-Dump-1\."
