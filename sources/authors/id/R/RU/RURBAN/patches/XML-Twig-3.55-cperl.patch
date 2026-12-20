@@ -1,0 +1,24 @@
+diff -u a/lib/XML/Twig.pm b/lib/XML/Twig.pm
+--- a/lib/XML/Twig.pm	2026-10-01 09:38:55.000000000 +0200
++++ b/lib/XML/Twig.pm	2026-12-20 22:58:33.090399787 +0100
+@@ -3441,8 +3441,9 @@
+     $t->set_empty_tag_style( $old_empty_tag_style) if( defined $old_empty_tag_style);
+ 
+     if( my $ids= $t->{twig_id_list})
+-      { while( my ($id, $elt)= each %$ids)
+-          { if( ! defined $elt)
++      { # cperl: no delete while iterating with each
++        foreach my $id (keys %$ids)
++          { if( ! defined $ids->{$id})
+              { delete $t->{twig_id_list}->{$id} }
+           }
+       }
+@@ -3533,7 +3534,7 @@
+       }
+ 
+     if( my $ids= $t->{twig_id_list})
+-      { while( my ($id, $elt)= each %$ids) { if( ! defined $elt) { delete $t->{twig_id_list}->{$id} } } }
++      { foreach my $id (keys %$ids) { if( ! defined $ids->{$id}) { delete $t->{twig_id_list}->{$id} } } } # cperl: no delete in each
+ 
+     return $t;
+   }
