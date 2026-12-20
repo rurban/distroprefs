@@ -1,0 +1,26 @@
+diff -u a/lib/Font/TTF/Name.pm b/lib/Font/TTF/Name.pm
+--- a/lib/Font/TTF/Name.pm	2026-11-24 17:41:36.000000000 +0100
++++ b/lib/Font/TTF/Name.pm	2026-12-20 20:20:14.658944042 +0100
+@@ -106,7 +106,8 @@
+         else
+         { $win_langs{$i + 0x400} = $ms_langids[$i][0]; }
+     }
+-    %langs_win = map {my ($t) = $win_langs{$_}; my (@res) = ($t => $_); push (@res, $t => $_) if ($t =~ s/-.*$//o && ($_ & 0xFC00) == 0x400); @res} keys %win_langs;
++    my @langs_win = map {my ($t) = $win_langs{$_}; my (@res) = ($t => $_); push (@res, $t => $_) if ($t =~ s/-.*$//o && ($_ & 0xFC00) == 0x400); @res} keys %win_langs;
++    %langs_win = @langs_win;
+     $i = 0;
+     %langs_mac = map {$_ => $i++} @mac_langs;
+ }
+diff -u a/lib/Font/TTF/Utils.pm b/lib/Font/TTF/Utils.pm
+--- a/lib/Font/TTF/Utils.pm	2026-11-24 17:41:37.000000000 +0100
++++ b/lib/Font/TTF/Utils.pm	2026-12-20 20:20:20.149956195 +0100
+@@ -448,7 +448,8 @@
+     ['MIRP[18]'], ['MIRP[19]'], ['MIRP[1A]'], ['MIRP[1B]'], ['MIRP[1C]'], ['MIRP[1D]'], ['MIRP[1E]'], ['MIRP[1F]']);
+ 
+     my ($i);
+-    my (%hints) = map { $_->[0] => $i++ if (defined $_->[0]); } @hints;
++    my (@hintpairs) = map { defined $_->[0] ? ($_->[0] => $i++) : () } @hints;
++    my (%hints) = @hintpairs;
+ 
+     sub XML_binhint
+     {
