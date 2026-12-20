@@ -1,0 +1,24 @@
+diff -u a/t/boolean.t b/t/boolean.t
+--- a/t/boolean.t	2016-07-08 19:14:36.000000000 +0200
++++ b/t/boolean.t	2026-12-20 20:18:10.663961434 +0100
+@@ -88,16 +88,16 @@
+ 
+ # boolean()
+ eval "boolean()";
+-like $@, qr/Not enough arguments for boolean::boolean/,
++like $@, qr/Not enough arguments for (?:subroutine entry )?boolean::boolean/,
+     "boolean() has too few args (prototyped)";
+ eval "&boolean()";
+-like $@, qr/Not enough arguments for boolean::boolean/,
++like $@, qr/Not enough arguments for (?:subroutine entry )?boolean::boolean/,
+     "&boolean() has too few args (unprototyped)";
+ eval "boolean(1,2,3)";
+-like $@, qr/Too many arguments for boolean::boolean/,
++like $@, qr/Too many arguments for (?:subroutine entry )?boolean::boolean/,
+     "boolean(1,2,3) has too many args (prototyped)";
+ eval "&boolean(1,2,3)";
+-like $@, qr/Too many arguments for boolean::boolean/,
++like $@, qr/Too many arguments for (?:subroutine entry )?boolean::boolean/,
+     "&boolean(1,2,3) has too many args (unprototyped)";
+ 
+ my @t = (0);
