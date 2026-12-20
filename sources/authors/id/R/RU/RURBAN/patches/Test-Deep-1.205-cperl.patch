@@ -1,0 +1,21 @@
+diff -u a/lib/Test/Deep/Isa.pm b/lib/Test/Deep/Isa.pm
+--- a/lib/Test/Deep/Isa.pm	2025-04-01 17:01:52.000000000 +0200
++++ b/lib/Test/Deep/Isa.pm	2026-12-20 20:31:05.630516415 +0100
+@@ -1,5 +1,6 @@
+ use strict;
+ use warnings;
++no warnings 'shadow'; # cperl: sub Test::Deep::Isa masks this package
+ 
+ package Test::Deep::Isa 1.205;
+ 
+diff -u a/lib/Test/Deep.pm b/lib/Test/Deep.pm
+--- a/lib/Test/Deep.pm	2025-04-01 17:01:52.000000000 +0200
++++ b/lib/Test/Deep.pm	2026-12-20 20:31:00.848070651 +0100
+@@ -1,6 +1,7 @@
+ use v5.12.0;
+ use strict;
+ use warnings;
++no warnings 'shadow'; # cperl: sub Isa masks package Test::Deep::Isa
+ 
+ package Test::Deep 1.205;
+ # ABSTRACT: Extremely flexible deep comparison
