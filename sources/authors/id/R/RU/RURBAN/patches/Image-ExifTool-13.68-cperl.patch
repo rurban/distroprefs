@@ -1,0 +1,13 @@
+diff -u a/lib/Image/ExifTool/Validate.pm b/lib/Image/ExifTool/Validate.pm
+--- a/lib/Image/ExifTool/Validate.pm	2026-06-09 21:57:53.000000000 +0200
++++ b/lib/Image/ExifTool/Validate.pm	2026-12-20 20:20:09.360940022 +0100
+@@ -179,7 +179,8 @@
+ );
+ 
+ # generate lookup for any IFD
+-my %stdFormatAnyIFD = map { %{$stdFormat{$_}} } keys %stdFormat;
++my @stdFormatAnyIFD = map { %{$stdFormat{$_}} } keys %stdFormat;
++my %stdFormatAnyIFD = @stdFormatAnyIFD;
+ 
+ # tag values to validate based on file type (from EXIF specification)
+ # - validation code may access $val and %val, and returns 1 on success,
