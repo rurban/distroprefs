@@ -1,0 +1,343 @@
+diff --git a/hax/cperl-argops.c.inc b/hax/cperl-argops.c.inc
+new file mode 100644
+index 0000000..b8cbd31
+--- /dev/null
++++ b/hax/cperl-argops.c.inc
+@@ -0,0 +1,218 @@
++/* vi: set ft=c : */
++
++/* cperl implements signatures with its own OP_SIGNATURE and lacks the perl5
++ * OP_ARGCHECK, OP_ARGELEM and OP_ARGDEFELEM ops. Provide them as custom ops,
++ * copied from perl 5.32 pp.c. ARGOP_set() must be called on every newly
++ * created OP_ARG* op to set its pp function.
++ */
++
++#ifdef USE_CPERL
++
++struct op_argcheck_aux {
++  UV   params;     /* number of positional parameters */
++  UV   opt_params; /* number of optional positional parameters */
++  char slurpy;     /* presence of slurpy: may be '\0', '@' or '%' */
++};
++
++#define OPpARGELEM_SV    0x00
++#define OPpARGELEM_AV    0x02
++#define OPpARGELEM_HV    0x04
++#define OPpARGELEM_MASK  0x06
++
++#define OP_ARGCHECK    OP_CUSTOM
++#define OP_ARGELEM     OP_CUSTOM
++#define OP_ARGDEFELEM  OP_CUSTOM
++
++#define KEY_sigvar     KEY_my
++
++#define ARGOP_set(o, name)  ((o)->op_ppaddr = &S_pp_##name)
++
++static SV *S_argop_runcv_name(pTHX)
++{
++  CV *cv = find_runcv(0);
++  GV *gv;
++  SV *sv;
++
++  if(!cv || !(gv = CvGV(cv)))
++    return &PL_sv_no;
++
++  sv = sv_newmortal();
++  gv_fullname4(sv, gv, NULL, TRUE);
++  return sv;
++}
++
++static XOP xop_argcheck;
++static OP *S_pp_argcheck(pTHX)
++{
++  OP * const o = PL_op;
++  struct op_argcheck_aux *aux = (struct op_argcheck_aux *)cUNOP_AUXo->op_aux;
++  UV   params     = aux->params;
++  UV   opt_params = aux->opt_params;
++  char slurpy     = aux->slurpy;
++  AV  *defav      = GvAV(PL_defgv); /* @_ */
++  UV   argc       = (UV)(AvFILL(defav) + 1);
++  bool too_few    = (argc < (params - opt_params));
++
++  if(UNLIKELY(too_few || (!slurpy && argc > params)))
++    croak_from_caller("Too %s arguments for subroutine '%" SVf "'",
++        too_few ? "few" : "many", SVfARG(S_argop_runcv_name(aTHX)));
++
++  if(UNLIKELY(slurpy == '%' && argc > params && (argc - params) % 2))
++    croak_from_caller("Odd name/value argument for subroutine '%" SVf "'",
++        SVfARG(S_argop_runcv_name(aTHX)));
++
++  return NORMAL;
++}
++
++/* The @_ index of the default value is the one of the following argelem op.
++ * The perl5 op_targ index cannot be used, a custom op_targ is freed as pad
++ * entry. */
++static XOP xop_argdefelem;
++static OP *S_pp_argdefelem(pTHX)
++{
++  OP * const o = PL_op;
++  AV *defav = GvAV(PL_defgv); /* @_ */
++  IV ix = PTR2IV(cUNOP_AUXx(o->op_next)->op_aux);
++
++  if(AvFILL(defav) >= ix) {
++    dSP;
++    SV **svp = av_fetch(defav, ix, FALSE);
++    XPUSHs(svp ? *svp : &PL_sv_undef);
++    RETURN;
++  }
++  return cLOGOPo->op_other;
++}
++
++static XOP xop_argelem;
++static OP *S_pp_argelem(pTHX)
++{
++  dTARG;
++  SV *val;
++  SV **padentry;
++  OP *o = PL_op;
++  AV *defav = GvAV(PL_defgv); /* @_ */
++  IV ix = PTR2IV(cUNOP_AUXo->op_aux);
++  IV argc;
++
++  /* do 'my $var, @var or %var' action */
++  padentry = &(PAD_SVl(o->op_targ));
++  save_clearsv(padentry);
++  targ = *padentry;
++
++  if((o->op_private & OPpARGELEM_MASK) == OPpARGELEM_SV) {
++    if(o->op_flags & OPf_STACKED) {
++      dSP;
++      val = POPs;
++      PUTBACK;
++    }
++    else {
++      SV **svp = av_fetch(defav, ix, FALSE);
++      val = svp ? *svp : &PL_sv_undef;
++    }
++
++    if(UNLIKELY(TAINT_get) && !SvTAINTED(val))
++      TAINT_NOT;
++
++    SvSetMagicSV(targ, val);
++    return o->op_next;
++  }
++
++  /* must be AV or HV */
++  argc = ((IV)AvFILL(defav) + 1) - ix;
++
++  if((o->op_private & OPpARGELEM_MASK) == OPpARGELEM_AV) {
++    IV i;
++
++    if(AvFILL((AV*)targ) > -1) {
++      /* see pp_aassign: copy all args before clearing the target */
++      for(i = 0; i < argc; i++) {
++        SV **svp = av_fetch(defav, ix + i, FALSE);
++        SV *newsv = newSV(0);
++        sv_setsv_flags(newsv, svp ? *svp : &PL_sv_undef,
++            (SV_DO_COW_SVSETSV|SV_NOSTEAL));
++        if(!av_store(defav, ix + i, newsv))
++          SvREFCNT_dec_NN(newsv);
++      }
++      av_clear((AV*)targ);
++    }
++
++    if(argc <= 0)
++      return o->op_next;
++
++    av_extend((AV*)targ, argc);
++
++    i = 0;
++    while(argc--) {
++      SV **svp = av_fetch(defav, ix + i, FALSE);
++      SV *tmpsv = newSV(0);
++      sv_setsv(tmpsv, svp ? *svp : &PL_sv_undef);
++      av_store((AV*)targ, i++, tmpsv);
++      TAINT_NOT;
++    }
++  }
++  else {
++    IV i;
++
++    if(SvRMAGICAL(targ) || HvUSEDKEYS((HV*)targ)) {
++      for(i = 0; i < argc; i++) {
++        SV **svp = av_fetch(defav, ix + i, FALSE);
++        SV *newsv = newSV(0);
++        sv_setsv_flags(newsv, svp ? *svp : &PL_sv_undef,
++            (SV_DO_COW_SVSETSV|SV_NOSTEAL));
++        if(!av_store(defav, ix + i, newsv))
++          SvREFCNT_dec_NN(newsv);
++      }
++      hv_clear((HV*)targ);
++    }
++
++    if(argc <= 0)
++      return o->op_next;
++
++    i = 0;
++    while(argc > 0) {
++      SV **svp;
++      SV *key, *val, *tmpsv;
++
++      svp = av_fetch(defav, ix + i++, FALSE);
++      key = svp ? *svp : &PL_sv_undef;
++      svp = av_fetch(defav, ix + i++, FALSE);
++      val = svp ? *svp : &PL_sv_undef;
++
++      argc -= 2;
++      if(UNLIKELY(SvGMAGICAL(key)))
++        key = sv_mortalcopy(key);
++      tmpsv = newSV(0);
++      sv_setsv(tmpsv, val);
++      hv_store_ent((HV*)targ, key, tmpsv, 0);
++      TAINT_NOT;
++    }
++  }
++
++  return o->op_next;
++}
++
++#define boot_cperl_argops()  S_boot_cperl_argops(aTHX)
++static void S_boot_cperl_argops(pTHX)
++{
++  XopENTRY_set(&xop_argcheck, xop_name, "argcheck");
++  XopENTRY_set(&xop_argcheck, xop_desc, "check subroutine arguments");
++  XopENTRY_set(&xop_argcheck, xop_class, OA_UNOP_AUX);
++  Perl_custom_op_register(aTHX_ &S_pp_argcheck, &xop_argcheck);
++
++  XopENTRY_set(&xop_argelem, xop_name, "argelem");
++  XopENTRY_set(&xop_argelem, xop_desc, "subroutine argument");
++  XopENTRY_set(&xop_argelem, xop_class, OA_UNOP_AUX);
++  Perl_custom_op_register(aTHX_ &S_pp_argelem, &xop_argelem);
++
++  XopENTRY_set(&xop_argdefelem, xop_name, "argdefelem");
++  XopENTRY_set(&xop_argdefelem, xop_desc, "subroutine argument default value");
++  XopENTRY_set(&xop_argdefelem, xop_class, OA_LOGOP);
++  Perl_custom_op_register(aTHX_ &S_pp_argdefelem, &xop_argdefelem);
++}
++
++#else
++
++#define ARGOP_set(o, name)   NOOP
++#define boot_cperl_argops()  NOOP
++
++#endif
+diff --git a/lib/XS/Parse/Sublike.xs b/lib/XS/Parse/Sublike.xs
+index 6b4d6e4..930e8fd 100644
+--- a/lib/XS/Parse/Sublike.xs
++++ b/lib/XS/Parse/Sublike.xs
+@@ -34,9 +34,13 @@
+ #include "parse_subsignature_ex.h"
+ 
+ #if HAVE_PERL_VERSION(5, 26, 0)
+-#  include "make_argcheck_aux.c.inc"
++#  ifndef USE_CPERL
++#    include "make_argcheck_aux.c.inc"
++#  endif
+ 
+-#  if !HAVE_PERL_VERSION(5, 31, 3)
++/* cperl has no perl5 signature ops, parse_subsignature_ex emulates them */
++#  if !HAVE_PERL_VERSION(5, 31, 3) || defined(USE_CPERL)
++#    undef parse_subsignature
+ #    define parse_subsignature(flags)  parse_subsignature_ex(0, NULL, NULL, 0) /* ignore core flags as there are none */
+ #  endif
+ 
+@@ -160,7 +164,7 @@ static int parse(pTHX_
+ 
+   I32 floor_ix = start_subparse(FALSE, subparse_flags);
+   SAVEFREESV(PL_compcv);
+-#if HAVE_PERL_VERSION(5, 28, 0)
++#if HAVE_PERL_VERSION(5, 28, 0) && !defined(USE_CPERL)
+   SAVEBOOL(PL_parser->sig_seen);
+ #endif
+ 
+@@ -269,7 +273,7 @@ static int parse(pTHX_
+     if(flags || have_sighooks)
+       sigop = parse_subsignature_ex(flags, &ctx_with_ptr, hooksanddata, nhooks);
+     else {
+-#if HAVE_PERL_VERSION(5, 31, 3)
++#if HAVE_PERL_VERSION(5, 31, 3) && !defined(USE_CPERL)
+     /* core's parse_subsignature doesn't seem able to handle empty sigs
+      *   RT132284
+      *   https://github.com/Perl/perl5/issues/17689
+diff --git a/src/parse_subsignature_ex.c b/src/parse_subsignature_ex.c
+index 1102961..4e01973 100644
+--- a/src/parse_subsignature_ex.c
++++ b/src/parse_subsignature_ex.c
+@@ -23,6 +23,7 @@
+ #include "lexer-additions.c.inc"
+ 
+ #include "croak_from_caller.c.inc"
++#include "cperl-argops.c.inc"
+ #include "make_argcheck_aux.c.inc"
+ #include "newSV_with_free.c.inc"
+ 
+@@ -710,6 +711,7 @@ void XPS_signature_add_param(pTHX_ struct XSParseSublikeContext *ctx, struct XPS
+   PERL_UNUSED_VAR(padname_sigil);
+ 
+   paramctx.varop = newUNOP_AUX(OP_ARGELEM, 0, NULL, INT2PTR(UNOP_AUX_item *, (sigctx->n_elems)));
++  ARGOP_set(paramctx.varop, argelem);
+   switch(details->sigil) {
+     case '$': paramctx.varop->op_private |= OPpARGELEM_SV; break;
+     case '@': paramctx.varop->op_private |= OPpARGELEM_AV; break;
+@@ -814,8 +816,10 @@ static void S_parse_sigelem(pTHX_ struct SignatureParsingContext *sigctx, U32 fl
+         paramctx.varop = newUNOP_AUX(OP_CUSTOM, 0, NULL, INT2PTR(UNOP_AUX_item *, (sigctx->n_elems)));
+         paramctx.varop->op_ppaddr = &pp_refargelem;
+       }
+-      else
++      else {
+         paramctx.varop = newUNOP_AUX(OP_ARGELEM, 0, NULL, INT2PTR(UNOP_AUX_item *, (sigctx->n_elems)));
++        ARGOP_set(paramctx.varop, argelem);
++      }
+       paramctx.varop->op_private |= private;
+       paramctx.varop->op_targ = paramctx.padix;
+     }
+@@ -933,7 +937,10 @@ static void S_parse_sigelem(pTHX_ struct SignatureParsingContext *sigctx, U32 fl
+           defexpr = newOP(OP_UNDEF, OPf_WANT_SCALAR);
+ 
+         OP *defop = (OP *)alloc_LOGOP(OP_ARGDEFELEM, defexpr, LINKLIST(defexpr));
++        ARGOP_set(defop, argdefelem);
++#ifndef USE_CPERL
+         defop->op_targ = (PADOFFSET)sigctx->n_elems;
++#endif
+         defop->op_private = private;
+ 
+         paramctx.varop->op_flags |= OPf_STACKED;
+@@ -1039,7 +1046,7 @@ endofelems:
+   if (!FEATURE_SIGNATURES_IS_ENABLED)
+     croak("Experimental subroutine signatures not enabled");
+ 
+-#if !HAVE_PERL_VERSION(5, 37, 0)
++#if !HAVE_PERL_VERSION(5, 37, 0) && !defined(USE_CPERL)
+   Perl_ck_warner_d(aTHX_ packWARN(WARN_EXPERIMENTAL__SIGNATURES),
+     "The signatures feature is experimental");
+ #endif
+@@ -1059,6 +1066,7 @@ endofelems:
+     slurpy_sigil);
+ 
+   OP *checkop = newUNOP_AUX(OP_ARGCHECK, 0, NULL, aux);
++  ARGOP_set(checkop, argcheck);
+ 
+   OP *ops = op_prepend_elem(OP_LINESEQ, newSTATEOP(0, NULL, NULL),
+       op_prepend_elem(OP_LINESEQ, checkop, sigctx->positional_elems));
+@@ -1171,6 +1179,8 @@ void XPS_register_subsignature_attribute(pTHX_ const char *name, const struct XP
+ 
+ void XPS_boot_parse_subsignature_ex(pTHX)
+ {
++  boot_cperl_argops();
++
+   XopENTRY_set(&xop_namedargexists, xop_name, "namedargexists");
+   XopENTRY_set(&xop_namedargexists, xop_desc, "named argument element exists test");
+   XopENTRY_set(&xop_namedargexists, xop_class, OA_LOGOP);
+diff --git a/t/03func-deparse.t b/t/03func-deparse.t
+index b5b7b2b..432d177 100644
+--- a/t/03func-deparse.t
++++ b/t/03func-deparse.t
+@@ -6,6 +6,7 @@ use warnings;
+ use Test2::V0;
+ BEGIN {
+    $] >= 5.026000 or plan skip_all => "No parse_subsignature()";
++   $^V =~ /c$/ and plan skip_all => "B::Deparse cannot deparse the emulated perl5 signature ops on cperl";
+ }
+ 
+ use feature 'signatures';
