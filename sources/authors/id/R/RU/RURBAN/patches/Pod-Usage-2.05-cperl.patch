@@ -1,0 +1,12 @@
+diff -u a/lib/Pod/Usage.pm b/lib/Pod/Usage.pm
+--- a/lib/Pod/Usage.pm	2025-03-29 15:11:43.000000000 +0100
++++ b/lib/Pod/Usage.pm	2026-12-20 20:35:34.748567952 +0100
+@@ -131,7 +131,7 @@
+     ## Check for perldoc
+     my $progpath = $opts{'-perldoc'} ? $opts{'-perldoc'} :
+         File::Spec->catfile($Config{scriptdirexp} || $Config{scriptdir},
+-            'perldoc');
++            $Config{usecperl} ? 'cperldoc' : 'perldoc'); # cperl installs cperldoc
+ 
+     my $version = sprintf("%vd",$^V);
+     if ($Config{versiononly} and $Config{startperl} =~ /\Q$version\E$/ ) {
