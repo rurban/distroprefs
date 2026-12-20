@@ -1,0 +1,28 @@
+diff -u a/Size.xs b/Size.xs
+--- a/Size.xs	2026-02-11 18:37:25.000000000 +0100
++++ b/Size.xs	2026-12-20 20:34:37.355858216 +0100
+@@ -670,6 +670,11 @@
+ 		   pointer. So there is no allocation to total up. */
+ 		TAG;break;
+ #endif
++#ifdef SIGNATURE_ACTION_MASK
++	    case OP_SIGNATURE: /* cperl: aux[-1] holds the number of items */
++		st->total_size += sizeof(UNOP_AUX_item) * (cUNOP_AUXx(baseop)->op_aux[-1].uv + 1);
++		TAG;break;
++#endif
+ #if PERL_VERSION > 43 || (PERL_VERSION == 43 && PERL_SUBVERSION > 4)
+ 	    case OP_MULTIPARAM:
+ 	    {
+diff -u a/t/recurse.t b/t/recurse.t
+--- a/t/recurse.t	2026-02-03 17:04:55.000000000 +0100
++++ b/t/recurse.t	2026-12-20 20:34:37.361858229 +0100
+@@ -253,7 +253,8 @@
+ 
+     # This might be making too many assumptions about the current implementation
+     my $array_2_size = total_size(\@array);
+-    is($array_2_size, $array_1_size + $iv_size,
++    # cperl may need to extend the array storage by one pointer
++    cmp_ok($array_2_size - $array_1_size - $iv_size, '<', $iv_size,
+        "gaps in arrays don't allocate scalars");
+ 
+     # Avoid using is_deeply() as that will read $#array, which is a write
