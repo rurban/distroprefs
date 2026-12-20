@@ -1,0 +1,123 @@
+diff -u a/t/02-module-path.t b/t/02-module-path.t
+--- a/t/02-module-path.t	2015-03-16 22:23:42.000000000 +0100
++++ b/t/02-module-path.t	2026-12-20 20:30:29.794091313 +0100
+@@ -7,18 +7,20 @@
+ 
+ use Module::Path 'module_path';
+ use Cwd qw/ abs_path /;
++use vars (); # cperl: vars.pm is not loaded by Test::More
+ 
+ my $expected_path;
+ 
+-# This test does "use strict", so %INC should include the path where
+-# strict.pm was found, and module_path should find the same
+-eval { $expected_path = abs_path($INC{'strict.pm'}); };
+-ok(!$@ && module_path('strict') eq $expected_path,
+-   "check 'strict' matches \%INC") || do {
++# This test did "use strict", so %INC should include the path where
++# strict.pm was found, and module_path should find the same.
++# Since cperl strict can be a builtin, so rather use vars.pm
++eval { $expected_path = abs_path($INC{'vars.pm'}); };
++ok(!$@ && module_path('vars') eq $expected_path,
++   "check 'vars' matches \%INC") || do {
+     warn "\n",
+-         "    \%INC          : $INC{'strict.pm'}\n",
++         "    \%INC          : $INC{'vars.pm'}\n",
+          "    expected path : $expected_path\n",
+-         "    module_path   : ", (module_path('strict') || 'undef'), "\n",
++         "    module_path   : ", (module_path('vars') || 'undef'), "\n",
+          ($@ ? "    \$\@            : $@\n" : ''),
+          "    \$^O           : $^O\n";
+ };
+diff -u a/t/03-mpath.t b/t/03-mpath.t
+--- a/t/03-mpath.t	2015-03-16 22:23:42.000000000 +0100
++++ b/t/03-mpath.t	2026-12-20 20:30:29.794532596 +0100
+@@ -8,6 +8,7 @@
+ use File::Spec::Functions;
+ use Devel::FindPerl qw(find_perl_interpreter);
+ use Cwd qw/ abs_path /;
++use vars (); # cperl: vars.pm is not loaded by Test::More
+ 
+ my $PERL  = find_perl_interpreter() || die "can't find perl!\n";
+ my $MPATH = catfile( $FindBin::Bin, updir(), qw(bin mpath) );
+@@ -20,63 +21,63 @@
+ #   #!/usr/bin/env perl
+ #
+ # This can result in it being run with a different perl than being used to run
+-# this test. So the path to strict may be different. So we use $^X to run
++# this test. So the path to vars may be different. So we use $^X to run
+ # mpath with the same perl binary being used to run this test.
+ # Instead of explicitly using $^X, we use Devel::FindPerl to get the
+ # path to perl
+ #
+-chomp($path = `"$PERL" "$MPATH" strict 2>&1`);
++chomp($path = `"$PERL" -Mblib "$MPATH" vars 2>&1`);
+ 
+-# This test does "use strict", so %INC should include the path where
+-# strict.pm was found, and module_path should find the same
+-$expected_path = abs_path($INC{'strict.pm'});
++# This test does "use vars", so %INC should include the path where
++# vars.pm was found, and module_path should find the same
++$expected_path = abs_path($INC{'vars.pm'});
+ ok($? == 0 && defined($path) && $path eq $expected_path,
+-   "check 'mpath strict' matches \%INC") || do {
++   "check 'mpath vars' matches \%INC") || do {
+     warn "\n",
+-         "    \%INC          : $INC{'strict.pm'}\n",
++         "    \%INC          : $INC{'vars.pm'}\n",
+          "    expected_path : $expected_path\n",
+          "    module_path   : $path\n",
+          "    \$^O           : $^O\n";
+ };
+ 
+ # module_path() returns undef if module not found in @INC
+-chomp($path = `"$PERL" "$MPATH" No::Such::Module 2>&1`);
++chomp($path = `"$PERL" -Mblib "$MPATH" No::Such::Module 2>&1`);
+ ok($? != 0 && defined($path) && $path eq 'No::Such::Module not found',
+    "non-existent module should result in failure");
+ 
+-chomp($path = `"$PERL" "$MPATH" strict warnings 2>&1`);
++chomp($path = `"$PERL" -Mblib "$MPATH" vars warnings 2>&1`);
+ 
+ ok($? == 0, 'exit status is 0');
+-ok(defined($path), 'path for both strict.pm and warnings.pm are defined');
+-is($path, abs_path($INC{'strict.pm'}).$/.abs_path($INC{'warnings.pm'}), 'and they match %INC');
++ok(defined($path), 'path for both vars.pm and warnings.pm are defined');
++is($path, abs_path($INC{'vars.pm'}).$/.abs_path($INC{'warnings.pm'}), 'and they match %INC');
+ 
+-chomp($path = `"$PERL" "$MPATH" strict warnings No::Such::Module 2>&1`);
++chomp($path = `"$PERL" -Mblib "$MPATH" vars warnings No::Such::Module 2>&1`);
+ 
+ ok($? != 0,        'exit status is not zero');
+ ok(defined($path), 'path is defined');
+ is(
+     $path,
+-    abs_path($INC{'strict.pm'}).$/.abs_path($INC{'warnings.pm'})."$/No::Such::Module not found",
++    abs_path($INC{'vars.pm'}).$/.abs_path($INC{'warnings.pm'})."$/No::Such::Module not found",
+     'got expected output'
+ );
+ 
+-chomp($path = `"$PERL" "$MPATH" --quiet strict warnings No::Such::Module 2>&1`);
++chomp($path = `"$PERL" -Mblib "$MPATH" --quiet vars warnings No::Such::Module 2>&1`);
+ 
+ ok($? != 0,        'exit status is not zero');
+ ok(defined($path), 'path is defined');
+ is(
+     $path,
+-    abs_path($INC{'strict.pm'}).$/.abs_path($INC{'warnings.pm'}),
++    abs_path($INC{'vars.pm'}).$/.abs_path($INC{'warnings.pm'}),
+     "error message should not be printed when the option --quiet is specified"
+ );
+ 
+-chomp($path = `"$PERL" "$MPATH" --full strict warnings 2>&1`);
++chomp($path = `"$PERL" -Mblib "$MPATH" --full vars warnings 2>&1`);
+ 
+ ok($? == 0,        'exit status is zero');
+ ok(defined($path), 'path is defined');
+ is(
+     $path,
+-    "strict ".abs_path($INC{'strict.pm'})."$/warnings ".abs_path($INC{'warnings.pm'}),
++    "vars ".abs_path($INC{'vars.pm'})."$/warnings ".abs_path($INC{'warnings.pm'}),
+     "module name should be printed right before its path if the option --full is specified"
+ );
+ 
