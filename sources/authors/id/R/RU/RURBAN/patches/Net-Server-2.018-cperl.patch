@@ -1,0 +1,17 @@
+diff -u a/lib/Net/Server/MultiType.pm b/lib/Net/Server/MultiType.pm
+--- a/lib/Net/Server/MultiType.pm	2026-01-27 10:23:41.000000000 +0100
++++ b/lib/Net/Server/MultiType.pm	2026-12-20 22:57:55.413155121 +0100
+@@ -65,11 +65,13 @@
+             eval { require $file } or croak "Trouble becoming server type $pkg while loading default package $_pkg: $@";
+             croak "Recursive inheritance - Package $pkg inherits from $_pkg" if $_pkg->isa($pkg);
+             no strict 'refs';
++            Internals::SvREADONLY(@{"${pkg}::ISA"}, 0); # cperl: base.pm closes @ISA
+             @{"${pkg}::ISA"} = ($_pkg);
+         }
+ 
+         # kludgy - doesn't allow multiple Net::Server::MultiType servers within same process
+         # but it is probably better than modifying our child's class for it
++        Internals::SvREADONLY(@Net::Server::MultiType::ISA, 0); # cperl: base.pm closes @ISA
+         @Net::Server::MultiType::ISA = ($pkg);
+         last;
+     }
