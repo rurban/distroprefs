@@ -1,0 +1,17 @@
+diff -u a/t/30-scope.t b/t/30-scope.t
+--- a/t/30-scope.t	2019-07-08 12:08:23.000000000 +0200
++++ b/t/30-scope.t	2026-12-20 22:50:07.395483568 +0100
+@@ -153,8 +153,12 @@
+            "pragma leak when reusing callback test doesn't croak prematurely";
+  is_deeply \@w,         [ ],
+            "pragma leak when reusing callback test doesn't warn";
+- is_deeply \@err,       [ map "indirect::TestRequired3$_", qw<X Z> ],
++ {
++  # cperl converts new Class with a known Class::new to a sub call at compile-time
++  local $TODO = 'cperl static method resolution' if $^V =~ /c$/;
++  is_deeply \@err,       [ map "indirect::TestRequired3$_", qw<X Z> ],
+            "pragma leak when reusing callback test caught the right errors";
++ }
+  is_deeply \@main::new, [ map "indirect::TestRequired3$_", qw<X Y Z> ],
+            "pragma leak when reusing callback test ran the three constructors";
+ }
