@@ -1,0 +1,45 @@
+diff -u a/t/20_DPeek.t b/t/20_DPeek.t
+--- a/t/20_DPeek.t	2023-01-02 17:27:28.000000000 +0100
++++ b/t/20_DPeek.t	2026-12-20 20:34:00.972777454 +0100
+@@ -42,10 +42,12 @@
+   is (DPeek (\1),    '\IV(1)',			'constant \1');
+   is (DPeek (\\1),   '\\\IV(1)',		'constant \\\1');
+ 
+-  is (DPeek (\@ARGV),	'\AV()',		'\@ARGV');
+-  is (DPeek (\@INC),	'\AV()',		'\@INC');
++  # cperl sv_peek shows the AV size and GV name
++  my $cperl = $^V =~ /c$/;
++  is (DPeek (\@ARGV),	$cperl ? '\AV('.@ARGV.')' : '\AV()',	'\@ARGV');
++  is (DPeek (\@INC),	$cperl ? '\AV('.@INC.')'  : '\AV()',	'\@INC');
+   is (DPeek (\%INC),	'\HV()',		'\%INC');
+-  is (DPeek (*STDOUT),	'GV()',			'*STDOUT');
++  is (DPeek (*STDOUT),	$cperl ? 'GV(*STDOUT)' : 'GV()',	'*STDOUT');
+   is (DPeek (sub {}),	'\CV(__ANON__)',	'sub {}');
+ 
+ { our ($VAR, @VAR, %VAR);
+@@ -78,11 +80,11 @@
+   $VAR = 0;
+ 
+   is (DPeek (\&VAR),	'\CV(VAR)',		'\&VAR');
+-  is (DPeek ( *VAR),	'GV()',			' *VAR');
++  is (DPeek ( *VAR),	$cperl ? 'GV(*VAR)' : 'GV()',	' *VAR');
+ 
+-  is (DPeek (*VAR{GLOB}),	'\GV()',	' *VAR{GLOB}');
++  is (DPeek (*VAR{GLOB}),	$cperl ? '\GV(*VAR)' : '\GV()',	' *VAR{GLOB}');
+ like (DPeek (*VAR{SCALAR}), qr'\\PV(IV|MG)\(0\)',' *VAR{SCALAR}');
+-  is (DPeek (*VAR{ARRAY}),	'\AV()',	' *VAR{ARRAY}');
++  is (DPeek (*VAR{ARRAY}),	$cperl ? '\AV(0)' : '\AV()',	' *VAR{ARRAY}');
+   is (DPeek (*VAR{HASH}),	'\HV()',	' *VAR{HASH}');
+   is (DPeek (*VAR{CODE}),	'\CV(VAR)',	' *VAR{CODE}');
+   is (DPeek (*VAR{IO}),		'\IO()',	' *VAR{IO}');
+diff -u a/t/30_DDump-s.t b/t/30_DDump-s.t
+--- a/t/30_DDump-s.t	2021-03-26 16:41:21.000000000 +0100
++++ b/t/30_DDump-s.t	2026-12-20 20:34:00.948777401 +0100
+@@ -45,6 +45,7 @@
+ 	    $dump =~ s/"ab\Q$nl[0]\E(.*?)"ab\Q$nl[1]\E/"ab\\n$1"ab\\n/g;
+ 	    }
+ 
++	$dump =~ s/\b(FLAGS =) 0x[0-9a-f]+ \(/$1 (/g; # cperl prints the flags value
+ 	$dump =~ s/\b0x[0-9a-f]+\b/0x****/g;
+ 	$dump =~ s/\b(REFCNT =) [0-9]{4,}/$1 -1/g;
+ 
