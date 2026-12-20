@@ -1,0 +1,12 @@
+diff --git lib/Test2/API/Context.pm lib/Test2/API/Context.pm
+index c94a958..795ed34 100644
+--- lib/Test2/API/Context.pm
++++ lib/Test2/API/Context.pm
+@@ -13,6 +13,7 @@ use Test2::EventFacet::Trace();
+ use Test2::API();
+ 
+ # Preload some key event types
++no strict 'hashpairs';
+ my %LOADED = (
+     map {
+         my $pkg  = "Test2::Event::$_";
