@@ -1,0 +1,12 @@
+diff -u a/t/07-context_info.t b/t/07-context_info.t
+--- a/t/07-context_info.t	2026-08-20 17:33:26.000000000 +0200
++++ b/t/07-context_info.t	2026-12-20 22:49:05.930885135 +0100
+@@ -95,7 +95,7 @@
+   is_deeply [ context_info     ], $exp2, 'sub : context_info';
+   is_deeply [ context_info(UP) ], $exp1, 'sub : context_info UP';
+   package Scope::Upper::TestPkg::C; BEGIN { ::setup }
+-  for (1) {
++  for (@{[ 1 ]}) { # cperl unrolls constant for (1) loops into a block
+    my $exp3 = expected('loop', __LINE__ - 1, undef);
+    is_deeply [ context_info        ], $exp3, 'for : context_info';
+    is_deeply [ context_info(UP)    ], $exp2, 'for : context_info UP';
