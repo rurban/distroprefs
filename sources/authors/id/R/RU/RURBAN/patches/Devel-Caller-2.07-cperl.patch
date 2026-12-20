@@ -1,0 +1,13 @@
+diff -u a/t/Devel-Caller.t b/t/Devel-Caller.t
+--- a/t/Devel-Caller.t	2023-04-11 11:47:16.000000000 +0200
++++ b/t/Devel-Caller.t	2026-12-20 22:49:21.186406886 +0100
+@@ -172,7 +172,8 @@
+ }
+ maybe_method();
+ $called = 1;
+-main->maybe_method();
++my $class = "main"; # cperl resolves static main->method() calls to subs at compile-time
++$class->maybe_method();
+ my $name = 'maybe_method';
+ main->$name();
+ 
