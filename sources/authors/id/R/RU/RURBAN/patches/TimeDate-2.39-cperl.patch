@@ -1,0 +1,32 @@
+diff -u a/lib/Date/Language/Turkish.pm b/lib/Date/Language/Turkish.pm
+--- a/lib/Date/Language/Turkish.pm	2026-12-19 05:57:56.000000000 +0100
++++ b/lib/Date/Language/Turkish.pm	2026-12-20 20:25:16.952614253 +0100
+@@ -29,7 +29,7 @@
+ our @AMPM     = ('',''); # no am-pm thingy
+ 
+ # not easy as in english... maybe we can just use a dot "." ? :)
+-our %DsufMAP = (
++my @DsufMAP = ( # cperl strict hashpairs
+ (map {$_ => 'inci', $_+10 => 'inci', $_+20 => 'inci' } 1,2,5,8 ),
+ (map {$_ =>  'nci', $_+10 =>  'nci', $_+20 =>  'nci' } 7       ),
+ (map {$_ =>  'nci', $_+10 =>  'nci', $_+20 =>  'nci' } 2       ),
+@@ -40,6 +40,7 @@
+       20 =>  'nci',
+       31 => 'inci',
+ );
++our %DsufMAP = @DsufMAP;
+ 
+ our @Dsuf       = ((map{ $DsufMAP{$_} } sort {$a <=> $b} keys %DsufMAP), '');
+ 
+diff -u a/lib/Date/Parse.pm b/lib/Date/Parse.pm
+--- a/lib/Date/Parse.pm	2026-12-19 05:57:56.000000000 +0100
++++ b/lib/Date/Parse.pm	2026-12-20 20:20:09.328821466 +0100
+@@ -56,7 +56,7 @@
+ map { $day{substr($_,0,3)}   = $day{$_} }   keys %day;
+ 
+ my $strptime = <<'ESQ';
+- my %month = map { lc $_ } %$mon_ref;
++ my @month = map { lc $_ } %$mon_ref; my %month = @month;
+  my $daypat = join("|", map { lc $_ } reverse sort keys %$day_ref);
+  my $monpat = join("|", reverse sort keys %month);
+  my $sufpat = join("|", reverse sort map { lc $_ } @$suf_ref);
