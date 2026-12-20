@@ -1,0 +1,20 @@
+diff -u a/t/lib/NoFork.pm b/t/lib/NoFork.pm
+--- a/t/lib/NoFork.pm	2022-07-14 21:28:08.000000000 +0200
++++ b/t/lib/NoFork.pm	2026-12-20 20:18:35.783725204 +0100
+@@ -7,7 +7,15 @@
+     *CORE::GLOBAL::fork = sub { die "you should not fork" };
+ }
+ use Config;
+-tied( %Config )->{d_fork} = 0;    # blatant lie
++use Scalar::Util ();
++if ( Scalar::Util::reftype( tied %Config ) eq 'HASH' ) {
++    tied( %Config )->{d_fork} = 0;    # blatant lie
++}
++else {    # cperl: XS Config is read-only
++    no warnings 'redefine';
++    my $fetch = \&Config::FETCH;
++    *Config::FETCH = sub { $_[1] eq 'd_fork' ? 0 : $fetch->(@_) };
++}
+ 
+ =begin TEST
+ 
