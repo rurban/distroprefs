@@ -1,0 +1,76 @@
+diff --git a/hax/make_argcheck_ops.c.inc b/hax/make_argcheck_ops.c.inc
+index bf43674..d154205 100644
+--- a/hax/make_argcheck_ops.c.inc
++++ b/hax/make_argcheck_ops.c.inc
+@@ -16,7 +16,7 @@ static OP *S_make_croak_op(pTHX_ SV *message)
+           newOP(OP_CALLER, 0)))));
+ }
+ 
+-#if HAVE_PERL_VERSION(5, 26, 0)
++#if HAVE_PERL_VERSION(5, 26, 0) && !defined(USE_CPERL)
+ #  define HAVE_OP_ARGCHECK
+ 
+ #  include "make_argcheck_aux.c.inc"
+diff --git a/include/class.h b/include/class.h
+index 01ef7fb..5553687 100644
+--- a/include/class.h
++++ b/include/class.h
+@@ -5,6 +5,16 @@
+ 
+ #include "linnet.h"
+ 
++/* cperl has its own signatures, XS::Parse::Sublike emulates the perl5
++ * signature ops OP_ARGCHECK and OP_ARGELEM as custom ops */
++#ifdef USE_CPERL
++#  define OP_ARGCHECK  OP_CUSTOM
++#  define OP_ARGELEM   OP_CUSTOM
++#  define IS_OP_ARGCHECK(o)  ((o)->op_type == OP_CUSTOM && strEQ(OP_NAME(o), "argcheck"))
++#else
++#  define IS_OP_ARGCHECK(o)  ((o)->op_type == OP_ARGCHECK)
++#endif
++
+ /* Metadata about a class or role */
+ #define LINNET_VAL_CLASSMETA  0x4F50434D     /* "OPCM" */
+ #define MUST_CLASSMETA(ptr)   LINNET_CHECK_CAST(ptr, ClassMeta *, LINNET_VAL_CLASSMETA)
+diff --git a/lib/Object/Pad.xs b/lib/Object/Pad.xs
+index 760899b..1954790 100644
+--- a/lib/Object/Pad.xs
++++ b/lib/Object/Pad.xs
+@@ -1182,7 +1182,7 @@ redo:
+       break;
+     }
+ 
+-    if(o && o->op_type == OP_ARGCHECK) {
++    if(o && IS_OP_ARGCHECK(o)) {
+       warn_deprecated("Use of ADJUST (signature) {BLOCK} is now deprecated");
+     }
+ #endif
+diff --git a/src/class.c b/src/class.c
+index 303ddb5..c91492e 100644
+--- a/src/class.c
++++ b/src/class.c
+@@ -586,6 +586,15 @@ void ObjectPad__start_method_parse(pTHX_ ClassMeta *meta, bool is_common)
+     padix = pad_add_name_pvs("$class", 0, NULL, NULL);
+     if(padix != PADIX_SELF)
+       croak("ARGH: Expected that padix[$class] = 1");
++
++    if(meta->type == METATYPE_ROLE) {
++      /* The PADIX_EMBEDDING slot is set below, so it must exist. Otherwise
++       * it is written beyond the end of the pad. */
++      pad_add_name_pvs("", padadd_NO_DUP_CHECK, NULL, NULL); /* PADIX_FIELDS is unused */
++      padix = pad_add_name_pvs("", padadd_NO_DUP_CHECK, NULL, NULL);
++      if(padix != PADIX_EMBEDDING)
++        croak("ARGH: Expected that padix[(embedding)] = 3");
++    }
+     intro_my();
+   }
+ 
+@@ -729,7 +738,7 @@ static OP *S_prepend_methstart_ops(pTHX_ ClassMeta *meta, CV *outerscope, OP *bo
+   {
+     OP *o = body;
+     while(o) {
+-      if(o->op_type == OP_ARGCHECK) {
++      if(IS_OP_ARGCHECK(o)) {
+         argcheck = o;
+         break;
+       }
