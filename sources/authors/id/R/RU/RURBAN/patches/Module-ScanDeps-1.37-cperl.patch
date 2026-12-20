@@ -1,0 +1,12 @@
+diff -u a/t/1-static_functional_interface_real.t b/t/1-static_functional_interface_real.t
+--- a/t/1-static_functional_interface_real.t	2023-06-15 13:42:26.000000000 +0200
++++ b/t/1-static_functional_interface_real.t	2026-12-20 22:54:07.550279726 +0100
+@@ -22,6 +22,8 @@
+ 
+ my @deps = qw( Carp.pm Exporter.pm XSLoader.pm DynaLoader.pm
+                strict.pm warnings.pm Data/Dumper.pm );
++# cperl: XSLoader and DynaLoader are builtin, without .pm files
++@deps = grep { !/^(?:XS|Dyna)Loader\.pm$/ } @deps if $^V =~ /c$/;
+ 
+ # Functional i/f
+ my $rv = scan_deps($root);
