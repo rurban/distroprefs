@@ -1,0 +1,13 @@
+diff -u a/parts/inc/ppphbin b/parts/inc/ppphbin
+--- a/parts/inc/ppphbin	2020-08-07 00:20:47.000000000 +0200
++++ b/parts/inc/ppphbin	2026-12-20 22:48:01.017064600 +0100
+@@ -456,7 +456,8 @@
+ 
+ if (!@ARGV || $opt{filter}) {
+   my(@in, @out);
+-  my %xsc = map { /(.*)\.xs$/ ? ("$1.c" => 1, "$1.cc" => 1) : () } @files;
++  my @xsc = map { /(.*)\.xs$/ ? ("$1.c" => 1, "$1.cc" => 1) : () } @files;
++  my %xsc = @xsc; # cperl strict hashpairs
+   for (@files) {
+     my $out = exists $xsc{$_} || /\b\Q$ppport\E$/i || !/($srcext)$/i;
+     push @{ $out ? \@out : \@in }, $_;
