@@ -1,0 +1,12 @@
+diff -u a/lib/B/Keywords.pm b/lib/B/Keywords.pm
+--- a/lib/B/Keywords.pm	2026-12-07 15:47:10.000000000 +0100
++++ b/lib/B/Keywords.pm	2026-12-20 22:49:17.214466332 +0100
+@@ -289,7 +289,7 @@
+     index
+     int
+     ioctl ),
+-  ($] >= 5.031007 && !$CPERL ? qw(
++  ($] >= 5.031007 && (!$CPERL || $] >= 5.032) ? qw(
+     isa
+   ) : ()), qw(
+     join
