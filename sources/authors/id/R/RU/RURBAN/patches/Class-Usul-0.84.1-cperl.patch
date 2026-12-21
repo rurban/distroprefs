@@ -1,0 +1,12 @@
+diff -u a/lib/Class/Usul/Config.pm b/lib/Class/Usul/Config.pm
+--- a/lib/Class/Usul/Config.pm	2018-04-14 12:26:42.000000000 +0000
++++ b/lib/Class/Usul/Config.pm	2026-12-21 18:15:05.359386091 +0000
+@@ -154,7 +154,7 @@
+       and $dir = rel2abs( untaint_path $dir )
+       and -d $dir and return $dir;
+ 
+-   $dir = rel2abs( untaint_path $home ) and -d $dir and return $dir;
++   $dir = rel2abs( untaint_path( $home ) // q() ) and -d $dir and return $dir; # cperl: rel2abs() dies with no args
+ 
+    return rel2abs( untaint_path rootdir );
+ }
