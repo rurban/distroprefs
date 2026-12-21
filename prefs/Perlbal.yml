@@ -1,4 +1,13 @@
 ---
+comment: "cperl strict hashpairs + wrong return precedence [cpan #87050]"
+match:
+  distribution: "^DORMANDO/Perlbal-1\.80"
+  perlconfig:
+    usecperl: "define"
+patches:
+  - "RURBAN/patches/Perlbal-1.80-returnor-p1.patch"
+  - "RURBAN/patches/Perlbal-1.80-cperl.patch"
+---
 comment: "wrong return precedence [cpan #87050]"
 match:
   distribution: "Perlbal-1\.80"

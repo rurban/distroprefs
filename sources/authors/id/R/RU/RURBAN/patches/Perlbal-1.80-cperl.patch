@@ -1,0 +1,12 @@
+--- a/lib/Perlbal/ClientProxy.pm	2026-12-21 18:40:13.637425920 +0000
++++ b/lib/Perlbal/ClientProxy.pm	2026-12-21 18:40:13.646761219 +0000
+@@ -888,7 +888,8 @@
+     return 0 if time() > $timeout;
+ 
+     $svc->{_stat_cache_hits}++;
+-    my %headers = map { ref $_ eq 'SCALAR' ? $$_ : $_ } @{$headers || []};
++    my @headers = map { ref $_ eq 'SCALAR' ? $$_ : $_ } @{$headers || []}; # cperl strict hashpairs
++    my %headers = @headers;
+ 
+     if (my $ims = $req_hd->header("If-Modified-Since")) {
+         my ($lm_key) = grep { uc($_) eq "LAST-MODIFIED" } keys %headers;
