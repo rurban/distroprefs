@@ -1,0 +1,26 @@
+diff -u a/lib/Future/AsyncAwait.xs b/lib/Future/AsyncAwait.xs
+--- a/lib/Future/AsyncAwait.xs
++++ b/lib/Future/AsyncAwait.xs
+@@ -52,6 +52,9 @@
+ #  elif defined(HAVE_OP_MULTIPARAM)
+      /* a future version of perl might drop OP_ARGCHECK entirely */
+ #    define IS_SIGNATURE_OP(o)  ((o)->op_type == OP_MULTIPARAM)
++#  elif defined(HAVE_OP_ARGCHECK) && defined(USE_CPERL)
++     /* cperl: no OP_ARGCHECK, XS::Parse::Sublike emulates it as custom op */
++#    define IS_SIGNATURE_OP(o)  ((o)->op_type == OP_CUSTOM && strEQ(OP_NAME(o), "argcheck"))
+ #  elif defined(HAVE_OP_ARGCHECK)
+      /* perl 5.26 to 5.42 only had this */
+ #    define IS_SIGNATURE_OP(o)  ((o)->op_type == OP_ARGCHECK)
+diff -u a/t/32compile-errors.t b/t/32compile-errors.t
+--- a/t/32compile-errors.t
++++ b/t/32compile-errors.t
+@@ -71,7 +71,8 @@
+ {
+    local $@;
+ 
+-   my $err = HAVE_XPK_0_09 ?
++   # cperl, perl5 < 5.38: XPK croaks with the queued parser errors in ERRSV
++   my $err = HAVE_XPK_0_09 && $] >= 5.038 ?
+       qr/^parse failed--compilation aborted / :
+       qr/^Global symbol "\$api" requires explicit package name/;
+ 
