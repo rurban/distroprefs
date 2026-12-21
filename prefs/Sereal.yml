@@ -1,4 +1,12 @@
 ---
+comment: "cperl: Too many arguments for subroutine entry NAME"
+match:
+  distribution: "^YVES/Sereal-7\\.013"
+  perlconfig:
+    usecperl: "define"
+patches:
+  - "RURBAN/patches/Sereal-7.013-cperl.patch"
+---
 comment: "protected Str:: namespace"
 match:
   distribution: "Sereal-3\."

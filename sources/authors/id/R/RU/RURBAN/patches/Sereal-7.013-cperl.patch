@@ -1,0 +1,13 @@
+diff -u a/t/006_sereal_file.t b/t/006_sereal_file.t
+--- a/t/006_sereal_file.t
++++ b/t/006_sereal_file.t
+@@ -135,7 +135,8 @@
+     my $error = $eval_ok ? "" : $@;
+     is( $eval_ok, undef, "scalar_looks_like_sereal should die with two args" );
+     like(
+-        $error, qr/^Too many arguments for Sereal::Decoder::scalar_looks_like_sereal/,
++        # cperl: "Too many arguments for subroutine entry ..."
++        $error, qr/^Too many arguments for (?:subroutine entry )?Sereal::Decoder::scalar_looks_like_sereal/,
+         "error looks as expected"
+     );
+ }
