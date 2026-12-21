@@ -1,0 +1,40 @@
+diff -u a/lib/Catalyst.pm b/lib/Catalyst.pm
+--- a/lib/Catalyst.pm	2026-12-21 18:20:02.616274731 +0000
++++ b/lib/Catalyst.pm	2026-12-21 18:20:05.723890592 +0000
+@@ -225,7 +225,9 @@
+         $meta->superclasses(@superclasses);
+     }
+     # Avoid possible C3 issues if 'Moose::Object' is already on RHS of MyApp
+-    $meta->superclasses(grep { $_ ne 'Moose::Object' } $meta->superclasses);
++    # cperl: only write @ISA when needed, use base makes @ISA read-only
++    $meta->superclasses(grep { $_ ne 'Moose::Object' } $meta->superclasses)
++        if grep { $_ eq 'Moose::Object' } $meta->superclasses;
+ 
+     unless( $meta->has_method('meta') ){
+         if ($Moose::VERSION >= 1.15) {
+diff -u a/t/aggregate/c3_appclass_bug.t b/t/aggregate/c3_appclass_bug.t
+--- a/t/aggregate/c3_appclass_bug.t	2026-12-21 18:20:29.561555338 +0000
++++ b/t/aggregate/c3_appclass_bug.t	2026-12-21 18:20:29.565201127 +0000
+@@ -15,7 +15,8 @@
+ 
+     use Catalyst::Runtime 5.80;
+ 
+-    use base qw/Catalyst/;
++    # cperl: base makes @ISA read-only, Catalyst adds plugins to @ISA
++    use parent qw/Catalyst/;
+     use Catalyst qw/
+         +TestPlugin
+     /;
+diff -u a/t/lib/TestAppBadlyImmutable.pm b/t/lib/TestAppBadlyImmutable.pm
+--- a/t/lib/TestAppBadlyImmutable.pm	2026-12-21 18:20:29.563681345 +0000
++++ b/t/lib/TestAppBadlyImmutable.pm	2026-12-21 18:20:29.566351306 +0000
+@@ -1,7 +1,8 @@
+ package TestAppBadlyImmutable;
+ use Catalyst qw/+TestPluginWithConstructor/;
+ 
+-use base qw/Class::Accessor Catalyst/;
++# cperl: base makes @ISA read-only, Catalyst adds plugins to @ISA
++use parent qw/Class::Accessor Catalyst/;
+ 
+ use Test::More;
+ 
