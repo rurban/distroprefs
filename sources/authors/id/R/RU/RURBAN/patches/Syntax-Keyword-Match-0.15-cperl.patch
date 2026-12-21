@@ -1,0 +1,11 @@
+diff -u a/lib/Syntax/Keyword/Match/Deparse.pm b/lib/Syntax/Keyword/Match/Deparse.pm
+--- a/lib/Syntax/Keyword/Match/Deparse.pm
++++ b/lib/Syntax/Keyword/Match/Deparse.pm
+@@ -67,6 +67,7 @@
+ my %operator_for_name = (
+    eq    => "==",
+    seq   => "eq",
++   s_eq  => "eq", # cperl: string ops are named s_eq, ...
+    match => "=~",
+    isa   => "isa",
+ );
