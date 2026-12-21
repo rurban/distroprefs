@@ -1,0 +1,16 @@
+diff -u a/lib/Rose/Class/MakeMethods/Set.pm b/lib/Rose/Class/MakeMethods/Set.pm
+--- a/lib/Rose/Class/MakeMethods/Set.pm	2026-12-21 18:24:51.634752844 +0000
++++ b/lib/Rose/Class/MakeMethods/Set.pm	2026-12-21 18:24:57.519046609 +0000
+@@ -356,9 +356,10 @@
+ 
+     my %hash = $class->$cache_method();
+ 
+-    while(my($k, $v) = each %hash)
++    # cperl: no delete while iterating with each
++    foreach my $k (keys %hash)
+     {
+-      delete $hash{$k}  if($v == DELETED_VALUE);
++      delete $hash{$k}  if($hash{$k} == DELETED_VALUE);
+     }
+ 
+     return wantarray ? %hash : \%hash;
