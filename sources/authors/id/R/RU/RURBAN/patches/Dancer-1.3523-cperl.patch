@@ -1,0 +1,27 @@
+diff -u a/lib/Dancer/HTTP.pm b/lib/Dancer/HTTP.pm
+--- a/lib/Dancer/HTTP.pm	2026-12-17 17:27:34.000000000 +0000
++++ b/lib/Dancer/HTTP.pm	2026-12-21 14:32:42.918934270 +0000
+@@ -64,9 +64,10 @@
+     505 => 'HTTP Version Not Supported',
+ );
+ 
+-my %STATUS_TO_CODE = map { my $s = $_; $s =~ s/\W/_/g; lc $s } 
++# cperl: strict hashpairs, map returns 1 element per iteration
++my %STATUS_TO_CODE = @{[ map { my $s = $_; $s =~ s/\W/_/g; lc $s }
+                          'error' => 500,        # our alias to 500
+-                         reverse %HTTP_CODES;
++                         reverse %HTTP_CODES ]};
+ 
+ 
+ # always return a numeric status code
+diff -u a/lib/Dancer/Plugin.pm b/lib/Dancer/Plugin.pm
+--- a/lib/Dancer/Plugin.pm	2026-12-17 17:27:34.000000000 +0000
++++ b/lib/Dancer/Plugin.pm	2026-12-21 14:33:42.437217218 +0000
+@@ -90,6 +90,7 @@
+     {
+         no strict 'refs';
+         # tried to use unshift, but it yields an undef warning on $plugin (perl v5.12.1)
++        Internals::SvREADONLY(@{"${plugin}::ISA"}, 0); # cperl: base makes @ISA readonly
+         @{"${plugin}::ISA"} = ('Dancer::Plugin', @{"${plugin}::ISA"});
+         # this works because Dancer::Plugin already ISA Exporter
+         push @{"${plugin}::EXPORT"}, @symbols;
