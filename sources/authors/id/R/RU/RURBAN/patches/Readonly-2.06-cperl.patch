@@ -1,0 +1,11 @@
+diff -u a/lib/Readonly.pm b/lib/Readonly.pm
+--- a/lib/Readonly.pm	2026-12-19 00:39:14.000000000 +0000
++++ b/lib/Readonly.pm	2026-12-21 14:35:20.403682946 +0000
+@@ -247,6 +247,7 @@
+ # have to explicitly tie the variables themselves).
+ # ----------------------------------------------------------------
+ package Readonly;
++no warnings 'shadow'; # cperl: sub Readonly::Scalar masks package Readonly::Scalar
+ use Exporter;
+ use vars qw/@ISA @EXPORT @EXPORT_OK %EXPORT_TAGS/;
+ push @ISA,       'Exporter';
