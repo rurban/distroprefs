@@ -1,0 +1,19 @@
+diff -u a/Parameters.xs b/Parameters.xs
+--- a/Parameters.xs
++++ b/Parameters.xs
+@@ -424,6 +424,15 @@
+         at_start = FALSE;
+     }
+ 
++#ifdef USE_CPERL
++    /* cperl: identifiers are NFC normalized, as in toke.c */
++    if (SvUTF8(sv) && !is_ascii_string((const U8 *)SvPVX(sv), SvCUR(sv))) {
++        STRLEN len;
++        char *nfc = pv_uni_normalize(SvPVX(sv), SvCUR(sv), &len);
++        sv_usepvn_flags(sv, nfc, len, SV_HAS_TRAILING_NUL);
++    }
++#endif
++
+     return SvCUR(sv) ? sv : NULL;
+ }
+ 
