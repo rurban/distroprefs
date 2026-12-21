@@ -1,0 +1,14 @@
+diff -u a/lib/Bytes/Random/Secure.pm b/lib/Bytes/Random/Secure.pm
+--- a/lib/Bytes/Random/Secure.pm	2026-12-21 18:24:51.628891348 +0000
++++ b/lib/Bytes/Random/Secure.pm	2026-12-21 18:24:57.522046621 +0000
+@@ -99,7 +99,9 @@
+   my( $self, $legal_args_href, %args ) = @_;
+ 
+   # Iterate through input args.
+-  while( my ( $arg_key, $arg_value ) = each %args ) {
++  # cperl: no delete while iterating with each
++  foreach my $arg_key ( keys %args ) {
++    my $arg_value = $args{$arg_key};
+ 
+     # Disqualify if not in white list.
+     if( ! exists $legal_args_href->{$arg_key} ) {
