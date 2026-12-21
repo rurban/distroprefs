@@ -1,0 +1,37 @@
+diff -u a/lib/Devel/Declare.pm b/lib/Devel/Declare.pm
+--- a/lib/Devel/Declare.pm	2020-04-26 18:21:41.000000000 +0000
++++ b/lib/Devel/Declare.pm	2026-12-21 14:34:01.649308551 +0000
+@@ -19,6 +19,7 @@
+ use Scalar::Util 'set_prototype';
+ use B::Hooks::OP::Check 0.19;
+ 
++Internals::SvREADONLY(@ISA, 0); # cperl: base.pm closes @ISA
+ @ISA = ();
+ 
+ initialize();
+@@ -61,6 +62,13 @@
+     }
+     $declarators{$target}{$key} = $flags;
+     $declarator_handlers{$target}{$key} = $sub;
++    # cperl: a sub overrides the class/method/has/role/multi keywords only
++    # when imported. Re-assign it from here to mark it as imported.
++    {
++      no strict 'refs';
++      *{"${target}::${key}"} = \&{"${target}::${key}"}
++        if exists &{"${target}::${key}"};
++    }
+   }
+ }
+ 
+diff -u a/t/debug.t b/t/debug.t
+--- a/t/debug.t	2016-07-11 22:13:58.000000000 +0000
++++ b/t/debug.t	2026-12-21 14:32:27.419487005 +0000
+@@ -14,7 +14,7 @@
+ 
+ $ENV{PERLDB_OPTS} = "NonStop";
+ $ENV{DD_DEBUG} = 1;
+-cwd("$Bin/..");
++#cwd("$Bin/..");  # cperl: cwd() takes no args
+ 
+ # Write a .perldb file so we make sure we dont use the users one
+ umask 077;
