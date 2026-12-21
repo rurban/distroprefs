@@ -1,0 +1,13 @@
+diff -u a/lib/DateTime/Format/Builder/Parser.pm b/lib/DateTime/Format/Builder/Parser.pm
+--- a/lib/DateTime/Format/Builder/Parser.pm	2020-08-09 19:55:04.000000000 +0200
++++ b/lib/DateTime/Format/Builder/Parser.pm	2026-12-21 05:58:08.561048958 +0100
+@@ -109,7 +109,8 @@
+ 
+     sub params_all {
+         return $all_params if defined $all_params;
+-        my %all_params = map {%$_} values %params;
++        my @all_params = map {%$_} values %params;
++        my %all_params = @all_params; # cperl strict hashpairs
+         $_->{optional} = 1 for values %all_params;
+         $all_params = \%all_params;
+     }
