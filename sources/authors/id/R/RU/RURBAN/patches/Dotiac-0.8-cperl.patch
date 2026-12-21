@@ -1,0 +1,22 @@
+diff -u a/lib/Dotiac/DTL/Filter.pm b/lib/Dotiac/DTL/Filter.pm
+--- a/lib/Dotiac/DTL/Filter.pm	2009-02-05 21:40:13.000000000 +0000
++++ b/lib/Dotiac/DTL/Filter.pm	2026-12-21 14:34:49.251534850 +0000
+@@ -17,6 +17,7 @@
+ package Dotiac::DTL::Filter;
+ use strict;
+ use warnings;
++no warnings 'numeric'; # perl 5.22: Negative repeat count does nothing
+ require Scalar::Util;
+ our $VERSION = 0.8;
+ 
+diff -u a/lib/Dotiac/DTL.pm b/lib/Dotiac/DTL.pm
+--- a/lib/Dotiac/DTL.pm	2009-02-08 12:46:08.000000000 +0000
++++ b/lib/Dotiac/DTL.pm	2026-12-21 14:34:49.291535040 +0000
+@@ -22,6 +22,7 @@
+ use Carp qw/confess/;
+ use strict;
+ use warnings;
++no warnings 'shadow'; # cperl: sub Template masks package Dotiac::DTL::Template
+ use Exporter;
+ require File::Spec;
+ require File::Basename;
