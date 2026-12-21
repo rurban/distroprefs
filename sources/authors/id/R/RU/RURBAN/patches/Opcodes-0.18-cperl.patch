@@ -1,0 +1,35 @@
+diff -u a/lib/Opcodes.pm b/lib/Opcodes.pm
+--- a/lib/Opcodes.pm	2026-12-21 18:27:12.943853757 +0000
++++ b/lib/Opcodes.pm	2026-12-21 18:27:12.946993582 +0000
+@@ -126,9 +126,8 @@
+   qw[once cond_expr and or orassign andassign dor dorassign grepwhile mapwhile substcont
+      enterwhen entergiven range
+      argdefelem cmpchain_and entertrycatch catch helemexistsor anywhile paramtest
+-     # cperl's typed LOOP variants of iter
+      iter_ary iter_lazyiv
+-    ],
++    ], # + cperl's typed LOOP variants of iter (no comments inside qw)
+   # other OPs
+   qw[formline grepstart flip dbstate goto leaveeval
+      break
+diff -u a/t/Opcodes.t b/t/Opcodes.t
+--- a/t/Opcodes.t	2026-12-21 18:27:12.945551371 +0000
++++ b/t/Opcodes.t	2026-12-21 18:27:12.948399723 +0000
+@@ -7,7 +7,7 @@
+ use Config;
+ use strict;
+ 
+-plan( tests => 24 );
++plan( tests => 26 ); # cperl: 2 more maybranch tests
+ 
+ # --- ensure all matching Opcode
+ 
+@@ -90,7 +90,7 @@
+   ok Opcodes::opflags(opname2code('int_add')) & OA_BOXRET, "int_add: OA_BOXRET";
+ }
+ SKIP: {
+-  skip "no cperl", 2 if $Config{usecperl};
++  skip "no cperl", 2 unless $Config{usecperl}; # cperl: was inverted
+   for my $op (qw(iter_ary iter_lazyiv)) {
+       my $code = opname2code($op);
+       next unless defined $code;
