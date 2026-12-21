@@ -1,0 +1,44 @@
+diff -u a/lib/File/HomeDir/Tiny.pm b/lib/File/HomeDir/Tiny.pm
+--- a/lib/File/HomeDir/Tiny.pm	2026-12-21 18:28:20.795668796 +0000
++++ b/lib/File/HomeDir/Tiny.pm	2026-12-21 18:28:20.797967444 +0000
+@@ -7,7 +7,7 @@
+   &&die __PACKAGE__." does not export $_ at ".join(' line ',(caller)[1,2])
+         .".\n"
+   for@_;
+- *{caller()."'home"}=\&home;_:
++ *{caller()."::home"}=\&home;_: # cperl: ' is no package separator
+ }
+ eval'sub home(){'
+  .($^Oeq Win32&&"$]"<5.016?'$ENV{HOME}||$ENV{USERPROFILE}}':'(<~>)[0]}');
+diff -u a/t/home.t b/t/home.t
+--- a/t/home.t	2026-12-21 18:27:44.812180473 +0000
++++ b/t/home.t	2026-12-21 18:27:44.819369970 +0000
+@@ -1,6 +1,6 @@
+ #!perl -wT
+ 
+-use File::HomeDir'Tiny;
++use File::HomeDir::Tiny; # cperl: ' is no package separator
+ 
+ print "1..4\n";
+ 
+@@ -17,7 +17,7 @@
+  print "ok 3\n";
+ }
+ 
+-eval { import File'HomeDir'Tiny foo => } ; $line = __LINE__;
++eval { import File::HomeDir::Tiny foo => } ; $line = __LINE__; # cperl: no '
+ $want = 
+   "File::HomeDir::Tiny does not export foo at ".__FILE__." line $line.\n";
+ print "# [$@]\n#   should be\n# [$want]\nnot " unless $@ eq $want;
+diff -u a/t/win32.t b/t/win32.t
+--- a/t/win32.t	2026-12-21 18:27:44.813741486 +0000
++++ b/t/win32.t	2026-12-21 18:27:44.819627042 +0000
+@@ -10,7 +10,7 @@
+ }
+ 
+ BEGIN { $^O = Win32 => }
+-use File'HomeDir::Tiny;
++use File::HomeDir::Tiny; # cperl: ' is no package separator
+ 
+ print "1..5\n";
+ 
