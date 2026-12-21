@@ -1,0 +1,17 @@
+diff -u a/t/11-sql.t b/t/11-sql.t
+--- a/t/11-sql.t	2026-12-21 18:30:32.622775012 +0000
++++ b/t/11-sql.t	2026-12-21 18:30:32.628437708 +0000
+@@ -419,10 +419,12 @@
+             baz => 'baz_value',
+         }
+     );
++    # cperl: move-to-front hashes, fetching a key may change the keys order
++    my $first = (keys(%{$terms[1]}))[0];
+     $stmt->add_complex_where(\@terms);
+     is(
+         $stmt->as_sql_where,
+-        (keys(%{$terms[1]}))[0] eq 'bar'
++        $first eq 'bar'
+             ?  "WHERE ((foo = ?)) AND (((bar LIKE ?) OR (bar LIKE ?)) AND (baz = ?))\n"
+             :  "WHERE ((foo = ?)) AND ((baz = ?) AND ((bar LIKE ?) OR (bar LIKE ?)))\n"
+     );
