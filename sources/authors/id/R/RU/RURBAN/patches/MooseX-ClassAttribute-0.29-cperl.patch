@@ -1,0 +1,19 @@
+diff -u a/lib/MooseX/ClassAttribute/Trait/Class.pm b/lib/MooseX/ClassAttribute/Trait/Class.pm
+--- a/lib/MooseX/ClassAttribute/Trait/Class.pm	2026-12-21 18:23:31.295866864 +0000
++++ b/lib/MooseX/ClassAttribute/Trait/Class.pm	2026-12-21 18:23:37.788730738 +0000
+@@ -128,13 +128,14 @@
+ sub get_all_class_attributes {
+     my $self = shift;
+ 
+-    my %attrs = map {
++    my @attrs = map { # cperl strict hashpairs
+         my $meta = Class::MOP::class_of($_);
+         $meta && $meta->can('_class_attribute_map')
+             ? %{ $meta->_class_attribute_map() }
+             : ()
+         }
+         reverse $self->linearized_isa;
++    my %attrs = @attrs;
+ 
+     return values %attrs;
+ }
