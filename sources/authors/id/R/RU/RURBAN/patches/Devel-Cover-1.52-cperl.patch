@@ -1,0 +1,110 @@
+diff -u a/Cover.xs b/Cover.xs
+--- a/Cover.xs
++++ b/Cover.xs
+@@ -1008,6 +1008,32 @@
+ }
+ #endif
+ 
++#ifdef USE_CPERL
++/* cperl: my (...) = @_ as first statement is converted to an OP_SIGNATURE,
++ * which is the CvSTART. The nextstate before it is skipped, cover it here.
++ */
++static void cover_signature(pTHX) {
++    OP *o;
++    CV *cv = find_runcv(0);
++    if (!cv || !CvROOT(cv)) return;
++    o = cUNOPx(CvROOT(cv))->op_first;
++    if (!o || !(o->op_flags & OPf_KIDS)) return;
++    o = cLISTOPx(o)->op_first;
++    if (o && (o->op_type == OP_NEXTSTATE
++              || (o->op_type == OP_NULL && o->op_targ == OP_NEXTSTATE))
++        && OpSIBLING(o) == PL_op) {
++        check_if_collecting(aTHX_ (COP *)o);
++        if (collecting_here(aTHX)) cover_statement(aTHX_ o);
++    }
++}
++
++static OP *dc_signature(pTHX) {
++    dMY_CXT;
++    if (MY_CXT.covering) cover_signature(aTHX);
++    return MY_CXT.ppaddr[OP_SIGNATURE](aTHX);
++}
++#endif
++
+ static OP *dc_nextstate(pTHX) {
+     dMY_CXT;
+     NDEB(D(L, "dc_nextstate() at %p (%d)\n", PL_op, collecting_here(aTHX)));
+@@ -1124,6 +1150,9 @@
+ #if PERL_VERSION > 16
+     PL_ppaddr[OP_PADRANGE]  = dc_padrange;
+ #endif
++#ifdef USE_CPERL
++    PL_ppaddr[OP_SIGNATURE] = dc_signature;
++#endif
+     PL_ppaddr[OP_COND_EXPR] = dc_cond_expr;
+     PL_ppaddr[OP_AND]       = dc_and;
+     PL_ppaddr[OP_ANDASSIGN] = dc_andassign;
+@@ -1247,6 +1276,10 @@
+             check_if_collecting(aTHX_ cCOP);
+         else if (PL_op->op_type == OP_ENTERSUB)
+             store_return(aTHX);
++#ifdef USE_CPERL
++        else if (PL_op->op_type == OP_SIGNATURE)
++            cover_signature(aTHX);
++#endif
+ 
+         if (!collecting_here(aTHX))
+             goto call_fptr;
+diff -u a/lib/Devel/Cover.pm b/lib/Devel/Cover.pm
+--- a/lib/Devel/Cover.pm
++++ b/lib/Devel/Cover.pm
+@@ -590,6 +590,8 @@
+   return unless ref($cv) eq "B::CV";
+ 
+   my $op = $cv->START;
++  # cperl: my (...) = @_ and signatures start with OP_SIGNATURE, then a COP
++  $op = $op->next if ref($op) eq "B::UNOP_AUX" && $op->name eq "signature";
+   return unless ref($op) eq "B::COP";
+ 
+   my $file = $op->file;
+@@ -650,6 +652,9 @@
+       $start = $lineseq;
+     }
+   }
++  # cperl: a signature sub starts with OP_SIGNATURE, without a COP
++  $start = $start->sibling
++    if $start && $start->name eq "signature" && ${ $start->sibling };
+   ($name, $start)
+ }
+ 
+@@ -1300,6 +1305,16 @@
+   # print STDERR "[[$File:$Line]]\n";
+   # print STDERR "<$dd>\n";
+ 
++  # cperl: B::Deparse skips the nextstate before an OP_SIGNATURE
++  add_statement_cover($start)
++    if $start
++    && $Collect
++    && $Coverage{statement}
++    && ref $start eq "B::COP"
++    && ${ $start->sibling }
++    && $start->sibling->name eq "signature"
++    && !$Seen{statement}{$$start}++;
++
+   no warnings "redefine";
+ 
+   local *B::Deparse::deparse      = \&deparse;
+diff -u a/tests/signature b/tests/signature
+--- a/tests/signature
++++ b/tests/signature
+@@ -7,8 +7,8 @@
+ # The latest version of this software should be available from my homepage:
+ # https://pjcj.net
+ 
+-# __COVER__ skip_test $] < 5.032
+-# __COVER__ skip_reason Too fragile below 5.32
++# __COVER__ skip_test $] < 5.032 || $^V =~ /c$/
++# __COVER__ skip_reason Too fragile below 5.32, cperl has no OP_ARGELEM statements
+ 
+ use 5.20.0;
+ use warnings;
