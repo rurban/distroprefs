@@ -1,0 +1,45 @@
+diff -u a/GMPz.xs b/GMPz.xs
+--- a/GMPz.xs	2026-12-21 18:21:43.559912181 +0000
++++ b/GMPz.xs	2026-12-21 18:22:54.804560446 +0000
+@@ -5195,7 +5195,12 @@
+ }
+ 
+ SV * _wrap_count(pTHX) {
++#if defined(USE_CPERL) && !defined(DEBUGGING) && !defined(PERL_EXT_RE_DEBUG)
++     /* cperl: PL_sv_count only exists with DEBUGGING */
++     croak("_wrap_count: PL_sv_count is only available with a DEBUGGING cperl");
++#else
+      return newSVuv(PL_sv_count);
++#endif
+ }
+ 
+ void Rprbg_ms(pTHX_ mpz_t * outref, mpz_t * p, mpz_t * q, mpz_t * seed, unsigned long bits_required) {
+diff -u a/Random/Random.xs b/Random/Random.xs
+--- a/Random/Random.xs	2026-12-21 18:21:43.566344001 +0000
++++ b/Random/Random.xs	2026-12-21 18:22:54.811560474 +0000
+@@ -235,7 +235,12 @@
+ }
+ 
+ SV * _wrap_count(pTHX) {
++#if defined(USE_CPERL) && !defined(DEBUGGING) && !defined(PERL_EXT_RE_DEBUG)
++     /* cperl: PL_sv_count only exists with DEBUGGING */
++     croak("_wrap_count: PL_sv_count is only available with a DEBUGGING cperl");
++#else
+      return newSVuv(PL_sv_count);
++#endif
+ }
+ 
+ /* Provide a duplicate of Math::GMPz::_has_pv_nv_bug. *
+diff -u a/t/imp_exp.t b/t/imp_exp.t
+--- a/t/imp_exp.t	2026-12-21 18:23:21.738419912 +0000
++++ b/t/imp_exp.t	2026-12-21 18:23:21.740969852 +0000
+@@ -66,7 +66,8 @@
+ # Next we check that this is so.
+ 
+ eval{ Rmpz_import($z, length($ws), $order, $size, $endian, $nails, $ws); };
+-like($@, qr/^Wide character in subroutine/, '$@ set as expected');
++# cperl: enterxssub "XS subroutine entry"
++like($@, qr/^Wide character in (?:XS )?subroutine/, '$@ set as expected');
+ 
+ $Math::GMPz::utf8_no_croak = 1;
+ $Math::GMPz::utf8_no_fail = 1;
