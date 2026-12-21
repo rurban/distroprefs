@@ -1,0 +1,13 @@
+diff -u a/lib/HTML/Tiny.pm b/lib/HTML/Tiny.pm
+--- a/lib/HTML/Tiny.pm	2026-12-21 18:23:31.300016937 +0000
++++ b/lib/HTML/Tiny.pm	2026-12-21 18:23:37.785730726 +0000
+@@ -660,7 +660,8 @@
+    if grep { 'HASH' ne ref $_ } @_;
+ 
+   # Merge attribute hashes
+-  my %attr = map { %$_ } @_;
++  my @attr = map { %$_ } @_; # cperl strict hashpairs
++  my %attr = @attr;
+ 
+   $self->validate_tag( $closed, $name, \%attr );
+ 
