@@ -1,0 +1,66 @@
+diff -u a/Utils.xs b/Utils.xs
+--- a/Utils.xs	2026-12-21 18:21:43.520223899 +0000
++++ b/Utils.xs	2026-12-21 18:22:07.900374624 +0000
+@@ -135,8 +135,10 @@
+     case OA_SVOP:
+ 	return OPc_SVOP;
+ 
++#ifdef OA_PADOP /* cperl: no OA_PADOP class, PADOPs are OA_SVOP */
+     case OA_PADOP:
+ 	return OPc_PADOP;
++#endif
+ 
+     case OA_PVOP_OR_SVOP:
+         /*
+diff -u a/lib/B/Utils.pm b/lib/B/Utils.pm
+--- a/lib/B/Utils.pm	2026-12-21 18:22:37.187671241 +0000
++++ b/lib/B/Utils.pm	2026-12-21 18:22:37.194762867 +0000
+@@ -54,7 +54,8 @@
+ 
+ =cut
+ 
+-use B qw( OPf_KIDS main_start main_root walksymtable class main_cv ppname );
++# cperl: class is a keyword, B does not export class
++use B qw( OPf_KIDS main_start main_root walksymtable main_cv ppname );
+ 
+ use Exporter ();
+ @EXPORT_OK = qw(all_starts all_roots anon_subs
+@@ -358,7 +359,7 @@
+ sub B::OP::stringify {
+     my $op = shift;
+ 
+-    return sprintf "%s-%s=(0x%07x)", $op->name, class($op), $$op;
++    return sprintf "%s-%s=(0x%07x)", $op->name, B::class($op), $$op;
+ }
+ 
+ =item C<< $op->as_opgrep_pattern(%options) >>
+@@ -515,7 +516,7 @@
+     # found in the scratchpad.
+     push @anon_subs,
+         map( (
+-            'CV' eq class($_)
++            'CV' eq B::class($_)
+             ? { root  => $_->ROOT,
+                 start => $_->START
+                 }
+@@ -553,7 +554,7 @@
+     {
+         push @anon_subs,
+             map( (
+-                'CV' eq class($_)
++                'CV' eq B::class($_)
+                 ? { root  => $_->ROOT,
+                     start => $_->START
+                     }
+diff -u a/t/utils/40walk.t b/t/utils/40walk.t
+--- a/t/utils/40walk.t	2026-12-21 18:22:47.343169209 +0000
++++ b/t/utils/40walk.t	2026-12-21 18:22:47.345496247 +0000
+@@ -2,7 +2,7 @@
+ use Test::More 0.88;                                        #  line numbers
+                                                             #  for any line
+                                                             #  identified
+-use B qw(class);                                            #  as an op!
++use B (); # cperl: no class                               #  as an op!
+ use B::Utils qw( all_roots walkoptree_simple);
+ 
+ my @lines = ();                                             #  8  op
