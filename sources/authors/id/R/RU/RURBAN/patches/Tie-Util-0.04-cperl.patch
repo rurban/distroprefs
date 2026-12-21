@@ -1,0 +1,25 @@
+diff -u a/lib/Tie/Util.pm b/lib/Tie/Util.pm
+--- a/lib/Tie/Util.pm	2026-12-21 18:27:44.807722188 +0000
++++ b/lib/Tie/Util.pm	2026-12-21 18:27:44.816411777 +0000
+@@ -88,7 +88,8 @@
+ #}
+ 
+ #*TIEARRAY = *TIESCALAR = *TIEHANDLE = *TIEHASH = sub { $_[1] };
+-*to'TIEARRAY = *to'TIESCALAR = *to'TIEHANDLE = *to'TIEHASH = sub { $_[1] };
++# cperl: ' is no package separator
++*to::TIEARRAY = *to::TIESCALAR = *to::TIEHANDLE = *to::TIEHASH = sub { $_[1] };
+ 
+ 
+ # :lvalue makes the following sub return the same scalar, as is evidenced
+diff -u a/t/test.t b/t/test.t
+--- a/t/test.t	2026-12-21 18:27:44.809618763 +0000
++++ b/t/test.t	2026-12-21 18:27:44.818205081 +0000
+@@ -257,7 +257,7 @@
+  my $a = [1234567];
+ 
+  my $x = 0 + $foo;
+- use Tie'Util 'fix_tie';
++ use Tie::Util 'fix_tie'; # cperl: ' is no package separator
+  fix_tie($foo = $a);
+  my $y = 0 + $foo;
+  
