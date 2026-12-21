@@ -1,0 +1,22 @@
+diff -u a/t/045_each_iterator.t b/t/045_each_iterator.t
+--- a/t/045_each_iterator.t	2026-12-10 21:37:57.000000000 +0100
++++ b/t/045_each_iterator.t	2026-12-21 05:05:03.391904398 +0100
+@@ -1,6 +1,7 @@
+ #!perl
+ use strict;
+ use warnings;
++use if $^V =~ /c$/, "hashiter"; # cperl: allow delete while iterating
+ use File::Spec;
+ use Test::More;
+ use lib File::Spec->catdir(qw(t lib));
+diff -u a/t/906_regr_sort_keys_opt.t b/t/906_regr_sort_keys_opt.t
+--- a/t/906_regr_sort_keys_opt.t	2026-12-10 21:37:57.000000000 +0100
++++ b/t/906_regr_sort_keys_opt.t	2026-12-21 05:05:03.394506574 +0100
+@@ -1,6 +1,7 @@
+ #!perl
+ use strict;
+ use warnings;
++use if $^V =~ /c$/, "hashiter"; # cperl: allow delete while iterating
+ use File::Spec;
+ use Hash::Util qw(lock_keys);
+ use lib File::Spec->catdir(qw(t lib));
