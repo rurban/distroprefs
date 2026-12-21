@@ -3,4 +3,4 @@ comment: "wrong return precedence [cpan #87050]"
 match:
   distribution: "Perlbal-1\.80"
 patches:
-  - "RURBAN/Perlbal-1.80-returnor.patch"
+  - "RURBAN/patches/Perlbal-1.80-returnor-p1.patch"
