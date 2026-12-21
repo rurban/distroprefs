@@ -1,0 +1,15 @@
+diff -u a/t/year_imports.t b/t/year_imports.t
+--- a/t/year_imports.t	2025-06-07 23:56:21.000000000 +0000
++++ b/t/year_imports.t	2026-12-21 14:34:39.424488133 +0000
+@@ -241,7 +241,11 @@
+     my $warning = '';
+     local $SIG{__WARN__} = sub { $warning = shift };
+     eval 'fc("tschüß") eq fc("TSCHÜSS")';
++    if ($^V =~ /c$/) { # cperl: fc is always enabled
++        is $@, '', q|cperl always enables fc|;
++    } else {
+     isnt $@, '', q|use Modern::Perl () does not enable fc|;
++    }
+ }
+ 
+ {
