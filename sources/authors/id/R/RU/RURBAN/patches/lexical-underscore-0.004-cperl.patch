@@ -1,0 +1,10 @@
+--- a/lib/lexical/underscore.pm	2026-12-22 14:14:52.709957376 +0000
++++ b/lib/lexical/underscore.pm	2026-12-22 14:14:52.716286822 +0000
+@@ -3,6 +3,7 @@
+ use 5.008;
+ use strict;
+ use warnings;
++no warnings 'shadow'; # cperl: sub lexical::underscore masks package lexical::underscore
+ 
+ BEGIN {
+ 	$lexical::underscore::AUTHORITY = 'cpan:TOBYINK';

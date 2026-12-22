@@ -1,0 +1,16 @@
+--- a/lib/Jifty/DBI/Record.pm	2014-05-29 06:16:41.000000000 +0000
++++ b/lib/Jifty/DBI/Record.pm	2026-12-22 14:37:33.986551424 +0000
+@@ -91,7 +91,12 @@
+         my $descendant = (caller)[0];
+         unless ( $descendant->isa($class) ) {
+             no strict 'refs';
+-            push @{ $descendant . '::ISA' }, $class
++            # cperl: base.pm makes @ISA read-only
++            my $isa = \@{ $descendant . '::ISA' };
++            my $ro = Internals::SvREADONLY(@$isa);
++            Internals::SvREADONLY(@$isa, 0) if $ro;
++            push @$isa, $class;
++            Internals::SvREADONLY(@$isa, 1) if $ro;
+         }
+         shift;
+ 

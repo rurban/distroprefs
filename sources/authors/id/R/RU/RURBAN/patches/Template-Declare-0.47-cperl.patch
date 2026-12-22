@@ -1,0 +1,70 @@
+--- a/t/arg-declaration-styles.t	2014-12-12 18:19:45.000000000 +0000
++++ b/t/arg-declaration-styles.t	2026-12-22 14:17:51.601527396 +0000
+@@ -29,7 +29,7 @@
+ 
+ template content_mixed1 => sub {
+     div {
+-        { class is 'text' }
++        { is->class('text') }
+         attr { style => 'red', id is 'body' }
+         outs('This is my red body text');
+     }
+@@ -51,7 +51,7 @@
+ 
+ template content_curlies => sub {
+     div {
+-        { class is 'text', id is 'body', style is 'red' }
++        { is->class('text'), id is 'body', style is 'red' }
+         outs('This is my red body text');
+     }
+ };
+--- a/t/composition.t	2014-12-12 18:19:45.000000000 +0000
++++ b/t/composition.t	2026-12-22 14:17:51.615393058 +0000
+@@ -68,7 +68,7 @@
+     template sidebar => sub {
+         my ($self, $thing) = @_;
+         div {
+-            class is 'sidebar';
++            is->class('sidebar');
+             img { src is $self->img_path . '/sidebar.png' };
+             p { $_->content } for $thing->get_things;
+         };
+--- a/t/dispatch_order.t	2014-12-12 18:19:45.000000000 +0000
++++ b/t/dispatch_order.t	2026-12-22 14:17:51.647580504 +0000
+@@ -216,13 +216,13 @@
+     template image => sub {
+         my ($self, $src, $title, $caption) = @_;
+         div {
+-            class is 'std';
++            is->class('std');
+             img {
+                 src is $src;
+                 title is $title;
+             };
+             p {
+-                class is 'caption';
++                is->class('caption');
+                 outs $caption;
+             };
+         };
+@@ -236,17 +236,17 @@
+     template image => sub {
+         my ($self, $src, $title, $credit, $caption) = @_;
+         div {
+-            class is 'formal';
++            is->class('formal');
+             img {
+                 src is $src;
+                 title is $title;
+             };
+             p {
+-                class is 'credit';
++                is->class('credit');
+                 outs "Photo by $credit";
+             };
+             p {
+-                class is 'caption';
++                is->class('caption');
+                 outs $caption;
+             };
+         };

@@ -1,0 +1,15 @@
+diff -r a/t/22-functions.t b/t/22-functions.t
+--- a/t/22-functions.t	2026-12-22 14:53:13.888110237 +0000
++++ b/t/22-functions.t	2026-12-22 14:53:13.910765628 +0000
+@@ -166,9 +166,9 @@
+ is(prototype(\&hamt_set_count), '$', 'hamt_set_count');
+ is(prototype(\&hamt_vector_count), '$', 'hamt_vector_count');
+ ok(!eval 'hamt_map_get($m); 1', 'one argument does not compile');
+-like($@, qr/Not enough arguments for (?:HAMT::Map|main)::hamt_map_get/, 'and says so');
++like($@, qr/Not enough arguments for (?:subroutine entry )?(?:HAMT::Map|main)::hamt_map_get/, 'and says so');
+ ok(!eval 'hamt_map_get($m, "a", "b"); 1', 'three do not compile');
+-like($@, qr/Too many arguments for (?:HAMT::Map|main)::hamt_map_get/, 'and says so');
++like($@, qr/Too many arguments for (?:subroutine entry )?(?:HAMT::Map|main)::hamt_map_get/, 'and says so');
+ ok(!eval 'hamt_map_count(); 1', 'a count of nothing does not compile');
+ ok(!eval 'hamt_map_count($m, 1); 1', 'nor of two things');
+ {

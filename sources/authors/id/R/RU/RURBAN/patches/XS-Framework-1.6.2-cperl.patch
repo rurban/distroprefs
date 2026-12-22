@@ -1,0 +1,73 @@
+diff -r a/src/xs/Sub.cc b/src/xs/Sub.cc
+--- a/src/xs/Sub.cc	2026-12-22 14:44:34.147340001 +0000
++++ b/src/xs/Sub.cc	2026-12-22 14:44:34.150554063 +0000
+@@ -126,6 +126,9 @@
+             case OP_ANONHASH:
+             case OP_ANONLIST:
+             case OP_ENTERSUB: return nullptr;
++  #ifdef USE_CPERL
++            case OP_ENTERXSSUB: return nullptr;
++  #endif
+         }
+     }
+     return nullptr;
+@@ -163,6 +166,9 @@
+             case OP_PADAV:
+             case OP_PADHV:
+             case OP_ENTERSUB:
++  #ifdef USE_CPERL
++            case OP_ENTERXSSUB:
++  #endif
+                 return std::numeric_limits<double>::infinity();
+             case OP_ASLICE:
+             case OP_HSLICE:
+@@ -213,7 +219,12 @@
+     else if (type == Want::Scalar) return 1;
+ 
+     auto entersub = PL_op;
+-    if (entersub->op_type != OP_ENTERSUB) throw "want_count() must be called from XS sub";
++  #ifdef USE_CPERL
++    if (entersub->op_type != OP_ENTERSUB && entersub->op_type != OP_ENTERXSSUB)
++  #else
++    if (entersub->op_type != OP_ENTERSUB)
++  #endif
++        throw "want_count() must be called from XS sub";
+     OP* op_assign = want_get_op_assign(entersub);
+     if (!op_assign) return -1;
+     //op_dump(op_assign);
+diff -r a/t/svapi/scope.t b/t/svapi/scope.t
+--- a/t/svapi/scope.t	2026-12-22 14:44:34.134239684 +0000
++++ b/t/svapi/scope.t	2026-12-22 14:44:34.152033192 +0000
+@@ -4,6 +4,9 @@
+ 
+ our %v;
+ 
++# cperl enables some features by default, e.g. lexical_subs
++sub nofeat { my $h = shift; delete @$h{grep /^feature_/, keys %$h}; $h }
++
+ subtest 'set CT' => sub {
+     BEGIN {
+         MyTest::Hints::set("epta", 123);
+@@ -39,19 +42,19 @@
+ };
+ 
+ subtest 'get hash RT' => sub {
+-    is_deeply MyTest::Hints::get_hash(), {};
++    is_deeply nofeat(MyTest::Hints::get_hash()), {};
+     BEGIN {
+         MyTest::Hints::set("epta", 1);
+         MyTest::Hints::set("epta2", "nah");
+         MyTest::Hints::set("epta3", undef);
+     }
+-    is_deeply MyTest::Hints::get_hash(), {epta => 1, epta2 => "nah", epta3 => undef};
++    is_deeply nofeat(MyTest::Hints::get_hash()), {epta => 1, epta2 => "nah", epta3 => undef};
+     BEGIN {
+         MyTest::Hints::remove("epta");
+         MyTest::Hints::remove("epta2");
+         MyTest::Hints::remove("epta3");
+     }
+-    is_deeply MyTest::Hints::get_hash(), {};
++    is_deeply nofeat(MyTest::Hints::get_hash()), {};
+ };
+ 
+ subtest 'get CT' => sub {

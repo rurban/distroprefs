@@ -1,0 +1,91 @@
+diff -r a/lib/Venus/Error.pm b/lib/Venus/Error.pm
+--- a/lib/Venus/Error.pm	2026-01-20 14:26:13.000000000 +0000
++++ b/lib/Venus/Error.pm	2026-12-22 14:30:37.285566545 +0000
+@@ -504,7 +504,7 @@
+ 
+   require Cwd;
+ 
+-  $self->stash('system_path', @args ? $args[0] : Cwd->getcwd);
++  $self->stash('system_path', @args ? $args[0] : Cwd::getcwd());
+ 
+   return $self;
+ }
+@@ -2312,7 +2312,7 @@
+ 
+   use Cwd ();
+ 
+-  my $system_path = $error->system_path(Cwd->getcwd);
++  my $system_path = $error->system_path(Cwd::getcwd());
+ 
+   # bless(..., "Venus::Error")
+ 
+diff -r a/lib/Venus/Hook.pm b/lib/Venus/Hook.pm
+--- a/lib/Venus/Hook.pm	2026-01-20 14:26:13.000000000 +0000
++++ b/lib/Venus/Hook.pm	2026-12-22 14:30:40.565128389 +0000
+@@ -61,9 +61,12 @@
+     local $@; eval "require $base"; do{require Venus; Venus::fault($@)} if $@;
+   }
+ 
+-  @{"@{[$self->NAME]}::ISA"} = (
+-    $base, (grep +($_ ne $base), @{"@{[$self->NAME]}::ISA"})
+-  );
++  # cperl: base.pm makes @ISA read-only
++  my $isa = \@{"@{[$self->NAME]}::ISA"};
++  my $ro = Internals::SvREADONLY(@$isa);
++  Internals::SvREADONLY(@$isa, 0) if $ro;
++  @$isa = ($base, (grep +($_ ne $base), @$isa));
++  Internals::SvREADONLY(@$isa, 1) if $ro;
+ 
+   my $index = int(keys(%{$${"@{[$self->NAME]}::META"}{BASE}})) + 1;
+ 
+diff -r a/lib/Venus/Process.pm b/lib/Venus/Process.pm
+--- a/lib/Venus/Process.pm	2026-01-20 14:26:13.000000000 +0000
++++ b/lib/Venus/Process.pm	2026-12-22 14:30:37.287457959 +0000
+@@ -27,7 +27,7 @@
+ require File::Spec;
+ require POSIX;
+ 
+-our $CWD = Cwd->getcwd;
++our $CWD = Cwd::getcwd();
+ our $ERROR;
+ our $MAPSIG = {%SIG};
+ our $PATH = $CWD;
+diff -r a/t/Venus_Error.t b/t/Venus_Error.t
+--- a/t/Venus_Error.t	2026-01-20 14:26:13.000000000 +0000
++++ b/t/Venus_Error.t	2026-12-22 14:30:37.291758031 +0000
+@@ -2374,7 +2374,7 @@
+ 
+   require Cwd;
+   is_deeply $result->stash('system_name'), $^O;
+-  is_deeply $result->stash('system_path'), Cwd->getcwd;
++  is_deeply $result->stash('system_path'), Cwd::getcwd();
+   is_deeply $result->stash('system_perl_path'), $^X;
+   is_deeply $result->stash('system_perl_version'), $^V;
+   is_deeply $result->stash('system_process_id'), $$;
+@@ -2492,7 +2492,7 @@
+   ok $result->isa('Venus::Error');
+ 
+   require Cwd;
+-  is_deeply $result->stash('system_path'), Cwd->getcwd;
++  is_deeply $result->stash('system_path'), Cwd::getcwd();
+ 
+   $result
+ });
+@@ -2505,7 +2505,7 @@
+ 
+   use Cwd ();
+ 
+-  my $system_path = $error->system_path(Cwd->getcwd);
++  my $system_path = $error->system_path(Cwd::getcwd());
+ 
+   # bless(..., "Venus::Error")
+ 
+@@ -2521,7 +2521,7 @@
+   ok $result->isa('Venus::Error');
+ 
+   require Cwd;
+-  is_deeply $result->stash('system_path'), Cwd->getcwd;
++  is_deeply $result->stash('system_path'), Cwd::getcwd();
+ 
+   $result
+ });

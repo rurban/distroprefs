@@ -1,0 +1,16 @@
+diff -r a/t/path.t b/t/path.t
+--- a/t/path.t	2026-12-22 14:35:47.026248074 +0000
++++ b/t/path.t	2026-12-22 14:35:47.029807670 +0000
+@@ -113,10 +113,10 @@
+ throws_ok { Test::Permissions::can_revoke_read("$dir/x") } qr/is not a directory/, 'not a directory';
+ path('args.not_a_directory');
+ {
+-	package Str;
++	package StrObj;
+ 	use overload q{""} => sub { ${ $_[0] } }, fallback => 1;
+ }
+-lives_ok { Test::Permissions::can_revoke_read(bless \(my $s = $dir), 'Str') } 'object stringified';
++lives_ok { Test::Permissions::can_revoke_read(bless \(my $s = $dir), 'StrObj') } 'object stringified';
+ path('args.object');
+ 
+ # ---- cache ----------------------------------------------------------------

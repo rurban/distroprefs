@@ -1,0 +1,12 @@
+--- a/inc/bundle/Archive/Extract.pm	2026-12-22 11:37:02.404651688 +0000
++++ b/inc/bundle/Archive/Extract.pm	2026-12-22 11:37:02.411295366 +0000
+@@ -650,7 +650,8 @@
+ ### in it as a remote file name, so C:\tmp\foo.txt is interpreted
+ ### as a remote shell, and the extract fails.
+ {   my @ExtraTarFlags;
+-    if( ON_WIN32 and my $cmd = __PACKAGE__->bin_tar ) {
++    my $cmd;
++    if( ON_WIN32 and $cmd = __PACKAGE__->bin_tar ) {
+         $cmd = $1 if $cmd =~ m{^(.+)}s; # Tainted perl #
+         ### if this is gnu tar we are running, we need to use --force-local
+         push @ExtraTarFlags, '--force-local' if `$cmd --version` =~ /gnu tar/i;

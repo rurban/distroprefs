@@ -1,0 +1,65 @@
+--- a/api/hash.c	2025-07-16 08:15:09.000000000 +0000
++++ b/api/hash.c	2026-12-22 14:09:59.493849896 +0000
+@@ -107,25 +107,38 @@
+ hash_first_that( PHash h, PHashProc action, void * params, int * pKeyLen, void ** pKey)
+ {
+ 	HE *he;
++	SV **keys;
++	I32 i = 0, n;
++	void *ret = NULL;
+ 
+ 	if ( action == NULL || h == NULL) return NULL;
++	/* actions may delete entries, so iterate over a snapshot of the keys */
++	n = HvUSEDKEYS(( HV*) h);
++	if ( n == 0) return NULL;
++	if ( !( keys = malloc( n * sizeof( SV*)))) return NULL;
+ 	hv_iterinit(( HV*) h);
+-	for (;;)
++	while ( i < n && ( he = hv_iternext( h)) != NULL)
++		keys[i++] = newSVsv( hv_iterkeysv( he));
++	n = i;
++	for ( i = 0; i < n; i++)
+ 	{
+ 		void *value, *key;
+ 		int  keyLen;
+-		if (( he = hv_iternext( h)) == NULL)
+-			return NULL;
++		if (( he = hv_fetch_ent( h, keys[i], false, 0)) == NULL)
++			continue;
+ 		value  = HeVAL( he);
+ 		key    = HeKEY( he);
+ 		keyLen = HeKLEN( he);
+ 		if (action( value, keyLen, key, params)) {
+ 			if ( pKeyLen) *pKeyLen = keyLen;
+ 			if ( pKey) *pKey = key;
+-			return value;
++			ret = value;
++			break;
+ 		}
+ 	}
+-	return NULL;
++	for ( i = 0; i < n; i++) sv_free( keys[i]);
++	free( keys);
++	return ret;
+ }
+ 
+ #define INIT_CACHE \
+--- a/unix/freetype.c	2025-08-12 18:32:45.000000000 +0000
++++ b/unix/freetype.c	2026-12-22 14:24:31.634185000 +0000
+@@ -42,6 +42,7 @@
+ {
+ 	hash_first_that( ft_files, (void*) unload_face, NULL, NULL, NULL);
+ 	hash_destroy( ft_files, true);
++	ft_files = NULL;
+ 	FT_Done_FreeType(ft_library);
+ }
+ 
+@@ -104,6 +105,8 @@
+ 	void *key;
+ 	PFaceEntry fe;
+ 
++	if ( !ft_files)
++		return;
+ 	if ( !( key = hash_fetch( ft_files, &face, sizeof(face))))
+ 		return;
+ 	if ( !( fe = (PFaceEntry) hash_fetch( ft_files, key, *((unsigned int*)key))))

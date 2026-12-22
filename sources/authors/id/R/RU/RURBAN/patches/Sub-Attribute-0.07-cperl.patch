@@ -1,0 +1,17 @@
+diff -r a/t/fatal.t b/t/fatal.t
+--- a/t/fatal.t	2026-12-22 14:50:24.571117224 +0000
++++ b/t/fatal.t	2026-12-22 14:50:24.574383016 +0000
+@@ -17,11 +17,11 @@
+ no warnings 'void';
+ 
+ eval q{
+-	sub a :C :X;
++	sub a :C :NoSuchAttr;
+ };
+ like $@, qr/Invalid CODE attribute/;
+ 
+ eval q{
+-	sub a :X :C;
++	sub a :NoSuchAttr :C;
+ };
+ like $@, qr/Invalid CODE attribute/;

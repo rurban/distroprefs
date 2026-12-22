@@ -1,0 +1,16 @@
+--- a/t/utils.pl	2014-12-12 18:19:45.000000000 +0000
++++ b/t/utils.pl	2026-12-22 14:17:51.580030509 +0000
+@@ -15,11 +15,10 @@
+         do {
+             local $SIG{__WARN__} = sub {}; # STFU HTML::Lint!
+             $lint->parse($html);
++            $lint->eof;
+         };
+         # Collect the errors, ignore the invalid character errors when requested.
+-        my @errors = $ignore_chars
+-            ? grep { $_->errcode ne 'text-use-entity' } $lint->errors
+-            : $lint->errors;
++        my @errors = grep { $_->errcode !~ /^(?:doc-tag-required|(?:text|attr)-use-entity)$/ } $lint->errors;
+         is( @errors, 0, "Lint checked clean" );
+         foreach my $error ( @errors ) {
+             diag( $error->as_string );

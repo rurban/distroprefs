@@ -1,0 +1,14 @@
+diff -r a/t/illegal-regex.t b/t/illegal-regex.t
+--- a/t/illegal-regex.t	2026-12-22 14:37:07.997683423 +0000
++++ b/t/illegal-regex.t	2026-12-22 14:37:13.355245490 +0000
+@@ -35,6 +35,10 @@
+     if ( $^V < 5.022 ) {
+         return pass( "Perl $^V does not throw a warning on the closing brace" );
+     }
++    require Config;
++    if ( $Config::Config{usecperl} ) {
++        return pass( "cperl does not warn on an unescaped left brace" );
++    }
+ 
+     plan tests => 5;
+ 

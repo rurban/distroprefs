@@ -1,0 +1,64 @@
+diff -r a/t/perl/complex_c3_utf8.t b/t/perl/complex_c3_utf8.t
+--- a/t/perl/complex_c3_utf8.t	2026-12-22 14:40:55.380481720 +0000
++++ b/t/perl/complex_c3_utf8.t	2026-12-22 14:41:15.166205418 +0000
+@@ -1,3 +1,4 @@
++BEGIN { if ($^V =~ /c$/) { print "1..0 # SKIP cperl disallows Limited Use Scripts in identifiers\n"; exit 0 } }
+ use lib "t";
+ use next::XS;
+ 
+diff -r a/t/perl/next_NEXT_utf8.t b/t/perl/next_NEXT_utf8.t
+--- a/t/perl/next_NEXT_utf8.t	2026-12-22 14:40:55.379063429 +0000
++++ b/t/perl/next_NEXT_utf8.t	2026-12-22 14:41:15.167195775 +0000
+@@ -1,3 +1,4 @@
++BEGIN { if ($^V =~ /c$/) { print "1..0 # SKIP cperl disallows Limited Use Scripts in identifiers\n"; exit 0 } }
+ use lib "t";
+ use next::XS;
+ 
+diff -r a/t/perl/next_goto_utf8.t b/t/perl/next_goto_utf8.t
+--- a/t/perl/next_goto_utf8.t	2026-12-22 14:40:55.379723994 +0000
++++ b/t/perl/next_goto_utf8.t	2026-12-22 14:41:15.168245853 +0000
+@@ -1,3 +1,4 @@
++BEGIN { if ($^V =~ /c$/) { print "1..0 # SKIP cperl disallows Limited Use Scripts in identifiers\n"; exit 0 } }
+ use lib "t";
+ use next::XS;
+ 
+diff -r a/t/perl/next_inanon_utf8.t b/t/perl/next_inanon_utf8.t
+--- a/t/perl/next_inanon_utf8.t	2026-12-22 14:40:55.380375209 +0000
++++ b/t/perl/next_inanon_utf8.t	2026-12-22 14:41:15.169206370 +0000
+@@ -1,3 +1,4 @@
++BEGIN { if ($^V =~ /c$/) { print "1..0 # SKIP cperl disallows Limited Use Scripts in identifiers\n"; exit 0 } }
+ use lib "t";
+ use next::XS;
+ 
+diff -r a/t/perl/next_ineval_utf8.t b/t/perl/next_ineval_utf8.t
+--- a/t/perl/next_ineval_utf8.t	2026-12-22 14:40:55.379830865 +0000
++++ b/t/perl/next_ineval_utf8.t	2026-12-22 14:41:15.163954461 +0000
+@@ -3,7 +3,7 @@
+ 
+ use strict;
+ use warnings;
+-use utf8;
++use utf8 qw(Telugu Lao);
+ use open qw( :utf8 :std );
+ 
+ require q(test.pl); plan(tests => 1);
+diff -r a/t/perl/next_method_utf8.t b/t/perl/next_method_utf8.t
+--- a/t/perl/next_method_utf8.t	2026-12-22 14:40:55.379157920 +0000
++++ b/t/perl/next_method_utf8.t	2026-12-22 14:41:15.165156270 +0000
+@@ -3,7 +3,7 @@
+ 
+ use strict;
+ use warnings;
+-use utf8;
++use utf8 qw(Cyrillic Hangul);
+ use open qw( :utf8 :std );
+ 
+ require q(test.pl); plan(tests => 5);
+diff -r a/t/perl/next_skip_utf8.t b/t/perl/next_skip_utf8.t
+--- a/t/perl/next_skip_utf8.t	2026-12-22 14:40:55.379346401 +0000
++++ b/t/perl/next_skip_utf8.t	2026-12-22 14:41:15.170195577 +0000
+@@ -1,3 +1,4 @@
++BEGIN { if ($^V =~ /c$/) { print "1..0 # SKIP cperl disallows Limited Use Scripts in identifiers\n"; exit 0 } }
+ use lib "t";
+ use next::XS;
+ 

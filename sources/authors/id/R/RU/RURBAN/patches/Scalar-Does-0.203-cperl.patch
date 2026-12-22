@@ -1,0 +1,22 @@
+diff -r a/lib/IO/Detect.pm b/lib/IO/Detect.pm
+--- a/lib/IO/Detect.pm	2026-12-22 14:14:44.663354291 +0000
++++ b/lib/IO/Detect.pm	2026-12-22 14:14:45.017892932 +0000
+@@ -4,6 +4,7 @@
+ use constant { false => !1, true => !0 };
+ use strict;
+ use warnings;
++no warnings 'shadow'; # cperl: sub lexical::underscore masks package lexical::underscore
+ use if $] < 5.010, 'UNIVERSAL::DOES';
+ 
+ BEGIN {
+diff -r a/lib/Scalar/Does.pm b/lib/Scalar/Does.pm
+--- a/lib/Scalar/Does.pm	2026-12-22 14:14:44.662952708 +0000
++++ b/lib/Scalar/Does.pm	2026-12-22 14:14:45.018477677 +0000
+@@ -3,6 +3,7 @@
+ use 5.008;
+ use strict;
+ use warnings;
++no warnings 'shadow'; # cperl: sub lexical::underscore masks package lexical::underscore
+ use if $] < 5.010, 'UNIVERSAL::DOES';
+ 
+ METADATA:

@@ -1,0 +1,10 @@
+--- a/lib/Readonly/Enum.pm	2026-12-22 14:12:51.556098000 +0000
++++ b/lib/Readonly/Enum.pm	2026-12-22 14:12:51.573227295 +0000
+@@ -4,6 +4,7 @@
+ 
+ use strict;
+ use warnings;
++no warnings 'shadow'; # cperl: sub Readonly::Enum masks package Readonly::Enum
+ 
+ use version 0.77; our $VERSION = version->declare('v0.1.5');
+ 

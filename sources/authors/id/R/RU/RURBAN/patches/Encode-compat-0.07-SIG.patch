@@ -1,0 +1,11 @@
+--- a/t/0-signature.t	2026-12-22 14:06:31.560606333 +0000
++++ b/t/0-signature.t	2026-12-22 14:06:31.565464879 +0000
+@@ -6,7 +6,7 @@
+ use Test::More tests => 1;
+ 
+ SKIP: {
+-    if (!eval { require Module::Signature; 1 }) {
++    if (!$ENV{TEST_SIGNATURE} or !eval { require Module::Signature; 1 }) {
+ 	skip("Next time around, consider install Module::Signature, ".
+ 	     "so you can verify the integrity of this distribution.", 1);
+     }

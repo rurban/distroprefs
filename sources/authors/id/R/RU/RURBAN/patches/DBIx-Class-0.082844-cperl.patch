@@ -1,0 +1,73 @@
+diff -r a/lib/DBIx/Class/Relationship/Accessor.pm b/lib/DBIx/Class/Relationship/Accessor.pm
+--- a/lib/DBIx/Class/Relationship/Accessor.pm	2026-12-22 14:21:11.237174045 +0000
++++ b/lib/DBIx/Class/Relationship/Accessor.pm	2026-12-22 14:21:11.330398169 +0000
+@@ -99,7 +99,7 @@
+     quote_sub "${class}::${rel}_rs", "shift->search_related_rs( $rel => \@_ )";
+     quote_sub "${class}::add_to_${rel}", "shift->create_related( $rel => \@_ )";
+     quote_sub "${class}::${rel}", sprintf( <<'EOC', perlstring $rel );
+-      DBIx::Class::_ENV_::ASSERT_NO_INTERNAL_WANTARRAY and my $sog = DBIx::Class::_Util::fail_on_internal_wantarray;
++      my $sog = DBIx::Class::_ENV_::ASSERT_NO_INTERNAL_WANTARRAY ? DBIx::Class::_Util::fail_on_internal_wantarray : undef; # cperl: no my in false conditional
+       shift->search_related( %s => @_ )
+ EOC
+   }
+diff -r a/lib/DBIx/Class/Relationship/ManyToMany.pm b/lib/DBIx/Class/Relationship/ManyToMany.pm
+--- a/lib/DBIx/Class/Relationship/ManyToMany.pm	2026-12-22 14:21:11.237098805 +0000
++++ b/lib/DBIx/Class/Relationship/ManyToMany.pm	2026-12-22 14:21:11.330686091 +0000
+@@ -71,7 +71,7 @@
+ 
+     my $meth_name = join '::', $class, $meth;
+     *$meth_name = subname $meth_name, sub {
+-      DBIx::Class::_ENV_::ASSERT_NO_INTERNAL_WANTARRAY and my $sog = fail_on_internal_wantarray;
++      my $sog = DBIx::Class::_ENV_::ASSERT_NO_INTERNAL_WANTARRAY ? fail_on_internal_wantarray : undef; # cperl: no my in false conditional
+       my $self = shift;
+       my $rs = $self->$rs_meth( @_ );
+       return (wantarray ? $rs->all : $rs);
+diff -r a/lib/DBIx/Class/ResultSet.pm b/lib/DBIx/Class/ResultSet.pm
+--- a/lib/DBIx/Class/ResultSet.pm	2026-12-22 14:21:11.223166714 +0000
++++ b/lib/DBIx/Class/ResultSet.pm	2026-12-22 14:21:11.330934233 +0000
+@@ -393,7 +393,7 @@
+   my $rs = $self->search_rs( @_ );
+ 
+   if (wantarray) {
+-    DBIx::Class::_ENV_::ASSERT_NO_INTERNAL_WANTARRAY and my $sog = fail_on_internal_wantarray;
++    my $sog = DBIx::Class::_ENV_::ASSERT_NO_INTERNAL_WANTARRAY ? fail_on_internal_wantarray : undef; # cperl: no my in false conditional
+     return $rs->all;
+   }
+   elsif (defined wantarray) {
+diff -r a/lib/DBIx/Class/ResultSetColumn.pm b/lib/DBIx/Class/ResultSetColumn.pm
+--- a/lib/DBIx/Class/ResultSetColumn.pm	2026-12-22 14:21:11.217714562 +0000
++++ b/lib/DBIx/Class/ResultSetColumn.pm	2026-12-22 14:30:14.230150927 +0000
+@@ -403,7 +403,7 @@
+   my $cursor = $self->func_rs($function)->cursor;
+ 
+   if( wantarray ) {
+-    DBIx::Class::_ENV_::ASSERT_NO_INTERNAL_WANTARRAY and my $sog = fail_on_internal_wantarray;
++    my $sog = DBIx::Class::_ENV_::ASSERT_NO_INTERNAL_WANTARRAY ? fail_on_internal_wantarray : undef; # cperl: no my in false conditional
+     return map { $_->[ 0 ] } $cursor->all;
+   }
+ 
+@@ -479,7 +479,7 @@
+     if ($self->{_parent_resultset}{attrs}{distinct}) {
+       my $alias = $self->{_parent_resultset}->current_source_alias;
+       my $rsrc = $self->{_parent_resultset}->result_source;
+-      my %cols = map { $_ => 1, "$alias.$_" => 1 } $rsrc->columns;
++      my %cols = map { $_ => 1 } map { $_, "$alias.$_" } $rsrc->columns; # cperl: strict hashpairs
+ 
+       unless( $cols{$select} ) {
+         carp_unique(
+diff -r a/t/55namespaces_cleaned.t b/t/55namespaces_cleaned.t
+--- a/t/55namespaces_cleaned.t	2026-12-22 14:21:10.101242510 +0000
++++ b/t/55namespaces_cleaned.t	2026-12-22 14:54:22.619343841 +0000
+@@ -121,10 +121,11 @@
+   SKIP: {
+     skip "$mod exempt from namespace checks",1 if $skip_idx->{$mod};
+ 
+-    my %all_method_like = (map
++    my @all_method_like = (map
+       { %{stash_for($_)->get_all_symbols('CODE')} }
+       (reverse @{mro::get_linear_isa($mod)})
+     );
++    my %all_method_like = @all_method_like; # cperl: strict hashpairs
+ 
+     my %parents = map { $_ => 1 } @{mro::get_linear_isa($mod)};
+ 

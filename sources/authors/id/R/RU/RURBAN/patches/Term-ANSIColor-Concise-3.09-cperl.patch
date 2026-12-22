@@ -1,0 +1,47 @@
+diff -r a/lib/Term/ANSIColor/Concise.pm b/lib/Term/ANSIColor/Concise.pm
+--- a/lib/Term/ANSIColor/Concise.pm	2026-12-22 14:35:47.080307341 +0000
++++ b/lib/Term/ANSIColor/Concise.pm	2026-12-22 14:35:47.094182962 +0000
+@@ -25,7 +25,7 @@
+ use Term::ANSIColor::Concise::Transform qw(transform $mod_re);
+ 
+ use Term::ANSIColor::Concise::Color;
+-use constant Color => q(Term::ANSIColor::Concise::Color);
++use constant COLOR => q(Term::ANSIColor::Concise::Color);
+ 
+ our $NO_NO_COLOR   //= $ENV{ANSICOLOR_NO_NO_COLOR};
+ our $NO_COLOR      //= !$NO_NO_COLOR && defined $ENV{NO_COLOR};
+@@ -213,19 +213,19 @@
+         return @rgb;
+     }
+     elsif (my $hsl = $F->{hsl}) {
+-        Color->can('hsl') or die "HSL format is not supported.\n";
++        COLOR->can('hsl') or die "HSL format is not supported.\n";
+         my @hsl = $hsl =~ /\d+/g;
+-        return Color->hsl(@hsl)->rgb;
++        return COLOR->hsl(@hsl)->rgb;
+     }
+     elsif (my $lch = $F->{lch}) {
+-        Color->can('lch') or die "LCHab format is not supported.\n";
++        COLOR->can('lch') or die "LCHab format is not supported.\n";
+         my($L, $C, $H) = $lch =~ /-?\d+/g;
+-        return Color->lch($L, $C, $H)->rgb;
++        return COLOR->lch($L, $C, $H)->rgb;
+     }
+     elsif (my $lab = $F->{lab}) {
+-        Color->can('lab') or die "Lab format is not supported.\n";
++        COLOR->can('lab') or die "Lab format is not supported.\n";
+         my($L, $a, $b) = $lab =~ /-?\d+/g;
+-        return Color->lab($L, $a, $b)->rgb;
++        return COLOR->lab($L, $a, $b)->rgb;
+     }
+     elsif (my $name = $F->{name}) {
+         require Graphics::ColorNames;
+@@ -243,7 +243,7 @@
+     my %F = %+;
+     my @rgb = _fullcolor_rgb(\%F);
+     @rgb = transform($F{mod}, @rgb) if $F{mod};
+-    Color->rgb(@rgb);
++    COLOR->rgb(@rgb);
+ }
+ 
+ sub ansi_numbers {

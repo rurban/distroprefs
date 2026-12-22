@@ -1,0 +1,26 @@
+diff -r a/t/basic.t b/t/basic.t
+--- a/t/basic.t	2026-12-22 14:52:59.225168108 +0000
++++ b/t/basic.t	2026-12-22 14:52:59.233932506 +0000
+@@ -2,7 +2,8 @@
+ use Test::More;
+ no warnings::illegalproto;
+ 
+-my $x = eval "sub (frew) { 1 }";
++# cperl: an anon sub (...) is a signature, use the prototype attribute
++my $x = eval "sub frew_proto :prototype(frew) { 1 } \\&frew_proto";
+ is 1, $x->(), 'does not die on "bad" prototype';
+ 
+ eval 'my $f = (undef) . "foo"';
+diff -r a/t/import.t b/t/import.t
+--- a/t/import.t	2026-12-22 14:52:59.224926726 +0000
++++ b/t/import.t	2026-12-22 14:52:59.234149977 +0000
+@@ -7,7 +7,8 @@
+ my $warn;
+ $SIG{__WARN__} = sub { $warn = $_[0] };
+ 
+-my $x = eval "sub (frew) { 1 }";
++# cperl: an anon sub (...) is a signature, use the prototype attribute
++my $x = eval "sub frew_proto :prototype(frew) { 1 } \\&frew_proto";
+ like $warn, qr/prototype/, 'dies on "bad" prototype';
+ 
+ undef $warn;
