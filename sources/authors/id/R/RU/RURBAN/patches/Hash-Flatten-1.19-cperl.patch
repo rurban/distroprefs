@@ -1,0 +1,10 @@
+--- a/t/hash_flatten.t	2026-12-22 12:18:09.590913635 +0000
++++ b/t/hash_flatten.t	2026-12-22 12:18:09.594714000 +0000
+@@ -11,6 +11,7 @@
+ ###############################################################################
+ 
+ use strict;
++no if scalar("$^V" =~ /c$/), strict => "names"; # cperl: invalid class names in bless
+ use Test::Assertions qw(test);
+ use Getopt::Std;
+ use Log::Trace;

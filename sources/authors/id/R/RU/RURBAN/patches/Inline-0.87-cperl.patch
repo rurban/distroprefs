@@ -1,0 +1,13 @@
+--- a/lib/Inline.pm
++++ b/lib/Inline.pm
+@@ -551,7 +551,10 @@
+         local \$$ {module}::VERSION = '$version';
+ 
+         package $module;
++        my \$ro = Internals::SvREADONLY(\@$ {module}::ISA);  # cperl: base.pm closes ISA
++        Internals::SvREADONLY(\@$ {module}::ISA, 0) if \$ro;
+         push \@$ {module}::ISA, qw(Exporter DynaLoader);
++        Internals::SvREADONLY(\@$ {module}::ISA, 1) if \$ro;
+         sub dl_load_flags { $global }
+         ${module}::->bootstrap;
+ END

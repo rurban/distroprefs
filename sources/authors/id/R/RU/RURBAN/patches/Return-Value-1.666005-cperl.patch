@@ -1,0 +1,12 @@
+diff -r a/lib/Return/Value.pm b/lib/Return/Value.pm
+--- a/lib/Return/Value.pm	2026-12-22 12:15:57.185013357 +0000
++++ b/lib/Return/Value.pm	2026-12-22 12:15:57.194514125 +0000
+@@ -149,7 +149,7 @@
+ sub _ah {
+     my ($self, $key, $value) = @_;
+     my $class = ref $self;
+-    bless $self => "ain't::overloaded";
++    bless $self => "ain::t::overloaded";
+     $self->{$key} = $value if @_ > 2;
+     my $return = $self->{$key};
+     bless $self => $class;

@@ -1,0 +1,20 @@
+--- a/XSAccessor.xs
++++ b/XSAccessor.xs
+@@ -175,7 +175,7 @@
+   SV **cxsa_svp = cxsa_hash_fetch_lvalue_fast(aTHX_ (hv), (readfrom)); \
+   if (UNLIKELY(cxsa_svp == NULL))                                \
+     cxsa_croak_hash_store_failed(aTHX);                          \
+-  SvSetMagicSV(*cxsa_svp, (newvalue));                           \
++  SvSetMagicSV_nosteal(*cxsa_svp, (newvalue));                         \
+ } STMT_END
+ 
+ PERL_STATIC_INLINE SV **
+@@ -213,7 +213,7 @@
+   SV **cxsa_svp = cxsa_array_fetch_lvalue_fast(aTHX_ (av), (index)); \
+   if (UNLIKELY(cxsa_svp == NULL))                              \
+     cxsa_croak_array_store_failed(aTHX);                       \
+-  SvSetMagicSV(*cxsa_svp, (newvalue));                         \
++  SvSetMagicSV_nosteal(*cxsa_svp, (newvalue));                       \
+ } STMT_END
+ 
+ /*

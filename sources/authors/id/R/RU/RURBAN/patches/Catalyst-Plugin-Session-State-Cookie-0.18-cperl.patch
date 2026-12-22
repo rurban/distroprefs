@@ -1,0 +1,12 @@
+--- a/t/lib/CookieTestApp.pm	2026-12-22 11:51:06.954821957 +0000
++++ b/t/lib/CookieTestApp.pm	2026-12-22 11:51:06.957295219 +0000
+@@ -3,7 +3,8 @@
+ use strict;
+ use warnings;
+ 
+-use base qw/Catalyst/;
++# cperl: base makes @ISA read-only, Catalyst adds plugins to @ISA
++use parent qw/Catalyst/;
+ use Catalyst qw/
+   Session
+   Session::Store::Dummy

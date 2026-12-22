@@ -1,0 +1,12 @@
+--- a/t/fc.t
++++ b/t/fc.t
+@@ -8,7 +8,8 @@
+     ? (tests => 3)
+     : (skip_all => q/Can't enable fc on perl < 5.16.0/);
+ 
+-{
++SKIP: {
++  skip "cperl enables fc by default", 2 if $^V =~ /c$/;
+   no warnings qw(syntax);
+   eval q/fc 'ABC' eq fc 'abc';/;
+   ok $@, 'Got an error using fc without utf8::all...';

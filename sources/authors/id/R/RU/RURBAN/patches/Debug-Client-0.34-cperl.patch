@@ -1,0 +1,13 @@
+--- a/t/22-subnames.t
++++ b/t/22-subnames.t
+@@ -26,7 +26,9 @@
+ 
+ #Body
+ like( $debugger->list_subroutine_names(),         qr{Term::ReadLine}, 'S module' );
+-like( $debugger->list_subroutine_names('strict'), qr{strict},         'S module plus regex' );
++# cperl: strict is builtin XS, it has no perl subs to list
++my $mod = $^V =~ /c$/ ? 'warnings' : 'strict';
++like( $debugger->list_subroutine_names($mod), qr{$mod},           'S module plus regex' );
+ 
+ 
+ #Tail

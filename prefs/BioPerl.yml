@@ -1,0 +1,8 @@
+---
+comment: "cperl: no hash deletion while iterating with each (use hashiter)"
+match:
+  distribution: "^CJFIELDS/BioPerl-1\.7\.8"
+  perlconfig:
+    usecperl: "define"
+patches:
+  - "RURBAN/patches/BioPerl-1.7.8-cperl.patch"

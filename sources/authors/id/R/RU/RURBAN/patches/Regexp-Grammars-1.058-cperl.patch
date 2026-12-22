@@ -1,0 +1,12 @@
+--- a/lib/Regexp/Grammars.pm	2026-12-22 11:37:50.940843633 +0000
++++ b/lib/Regexp/Grammars.pm	2026-12-22 11:37:50.945387340 +0000
+@@ -2215,7 +2215,8 @@
+     my (undef, @ancestors) = _ancestry_of($derived_grammar_name);
+ 
+     # Extract subrule names and implementations for ancestors...
+-    my %subrule_names = map { %{$subrule_names_for{$_}} } @ancestors;
++    my @subrule_names = map { %{$subrule_names_for{$_}} } @ancestors;
++    my %subrule_names = @subrule_names;
+     $_ = -1 for values %subrule_names;
+     my $implementation
+         = join "\n", map { $user_defined_grammar{$_} } @ancestors;

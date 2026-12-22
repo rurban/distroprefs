@@ -1,0 +1,14 @@
+--- a/lib/Bio/Tree/Node.pm
++++ b/lib/Bio/Tree/Node.pm
+@@ -364,9 +364,8 @@
+    # very possible we want to keep them.  The only way to truly destroy them is
+    # to call DESTROY on the instance.
+    
+-   while( my ($node,$val) = each %{ $self->{'_desc'} } ) {
+-       delete $self->{'_desc'}->{$node}
+-   }
++   # cperl: no deletion while iterating with each
++   delete $self->{'_desc'}->{$_} for keys %{ $self->{'_desc'} };
+    $self->{'_desc'} = {};
+    1;
+ }

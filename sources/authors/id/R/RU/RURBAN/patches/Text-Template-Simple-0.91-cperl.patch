@@ -1,0 +1,12 @@
+--- a/lib/Text/Template/Simple/Base/Parser.pm	2026-12-22 11:37:05.295894733 +0000
++++ b/lib/Text/Template/Simple/Base/Parser.pm	2026-12-22 11:37:05.298137606 +0000
+@@ -131,7 +131,8 @@
+    my($head, $raw_block) = split m{;}xms, $str, 2;
+    my @buf  = split RE_PIPE_SPLIT, q{|} . trim($head);
+    shift @buf;
+-   my %com  = map { trim $_ } @buf;
++   my @com  = map { trim $_ } @buf;
++   my %com  = @com;
+ 
+    if ( DEBUG >= DEBUG_LEVEL_INSANE ) {
+       require Data::Dumper;

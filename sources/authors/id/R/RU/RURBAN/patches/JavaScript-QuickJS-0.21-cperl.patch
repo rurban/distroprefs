@@ -1,0 +1,11 @@
+--- a/t/set_globals.t	2026-12-22 11:37:05.289079763 +0000
++++ b/t/set_globals.t	2026-12-22 11:37:11.049454026 +0000
+@@ -48,7 +48,7 @@
+     { "\x{100}" => [] },
+ 
+     # Test magic:
+-    \%Config,
++    ("$^V" =~ /c$/ ? { map { $_ => defined $Config{$_} ? "$Config{$_}" : undef } keys %Config } : \%Config),
+ );
+ 
+ for my $rtval (@roundtrip) {

@@ -1,0 +1,19 @@
+diff -r a/Info.pm b/Info.pm
+--- a/Info.pm	2026-12-22 12:15:57.161613987 +0000
++++ b/Info.pm	2026-12-22 12:15:57.188215978 +0000
+@@ -72,11 +72,13 @@
+ 	my $c = -1;
+ 	# set all lower-case and regular-cased versions of genres as keys
+ 	# with index as value of each key
+-	%mp3_genres = map {($_, ++$c, lc, $c)} @mp3_genres;
++	my @g = map {($_, ++$c, lc, $c)} @mp3_genres;
++	%mp3_genres = @g;
+ 
+ 	# do it again for winamp genres
+ 	$c = -1;
+-	%winamp_genres = map {($_, ++$c, lc, $c)} @winamp_genres;
++	@g = map {($_, ++$c, lc, $c)} @winamp_genres;
++	%winamp_genres = @g;
+ }
+ 
+ =pod

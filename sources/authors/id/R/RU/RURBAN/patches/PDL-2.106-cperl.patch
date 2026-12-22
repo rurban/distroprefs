@@ -1,0 +1,26 @@
+--- a/lib/PDL/IO/FlexRaw.pm	2026-12-22 11:37:50.966336094 +0000
++++ b/lib/PDL/IO/FlexRaw.pm	2026-12-22 11:37:50.973904012 +0000
+@@ -270,10 +270,10 @@
+ 
+ # Cast type numbers in concrete, for external file's sake...
+ my %flexnames = map +($_->enum => $_->ioname), types();
+-my %flextypes = map +($_->ioname => $_->enum,
++my %flextypes = (my @flextypes = map +($_->ioname => $_->enum,
+   $_->enum => $_->enum,
+   $_->ppsym => $_->enum,
+-), types();
++), types());
+ my %flexswap = map {
+   my $nb = PDL::Core::howbig(my $val = $_->enum);
+   $nb > 1 ? ($val =>  "bswap$nb") : ()
+--- a/lib/PDL/PP/PDLCode.pm	2026-12-22 11:37:50.963168872 +0000
++++ b/lib/PDL/PP/PDLCode.pm	2026-12-22 11:37:50.971619589 +0000
+@@ -491,7 +491,7 @@
+ 
+ # make the typetable from info in PDL::Types
+ use PDL::Types ':All';
+-my %type2canonical = map +($_->ppsym=>$_,$_->identifier=>$_), types();
++my %type2canonical = (my @type2canonical = map +($_->ppsym=>$_,$_->identifier=>$_), types());
+ my @typetable = map [$_->ppsym, $_], types();
+ sub get_generictyperecs { my($types) = @_;
+   my @bad = grep !$type2canonical{$_}, @$types;

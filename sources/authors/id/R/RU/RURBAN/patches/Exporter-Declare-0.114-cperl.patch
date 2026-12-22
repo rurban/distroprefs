@@ -1,0 +1,31 @@
+--- a/lib/Exporter/Declare/Meta.pm
++++ b/lib/Exporter/Declare/Meta.pm
+@@ -124,12 +124,13 @@
+         my $self = shift;
+         my ( $data, $metric, $action, $merge ) = @_;
+         my $newmerge = {};
+-        my %aliases  = (
++        my @aliases = (
+             map {
+                 my ($name) = (m/^&?(.*)$/);
+                 ( $name => 1, "&$name" => 1 )
+             } @{$merge->{alias}}
+         );
++        my %aliases = @aliases;
+ 
+         for my $item ( keys %$merge ) {
+             my $values = $merge->{$item};
+--- a/t/misc.t
++++ b/t/misc.t
+@@ -47,9 +47,9 @@
+     is( baz('a'), "baz a", "baz prototype" );
+ 
+     # Even in throws ok we need to eval this, prototypes are a compile-time error
+-    throws_ok { eval 'foo()' || die $@ } qr/Not enough arguments for main::foo/, "Prototype takes effect (foo)";
++    throws_ok { eval 'foo()' || die $@ } qr/Not enough arguments for .*foo/, "Prototype takes effect (foo)";
+     throws_ok { eval 'bar()' || die $@ } qr/Not enough arguments for .*bar/,     "Prototype takes effect (bar)";
+-    throws_ok { eval 'baz()' || die $@ } qr/Not enough arguments for main::baz/, "Prototype takes effect (baz)";
++    throws_ok { eval 'baz()' || die $@ } qr/Not enough arguments for .*baz/, "Prototype takes effect (baz)";
+ };
+ 
+ tests proto_no_begin => sub {

@@ -1,0 +1,109 @@
+--- a/lib/POE/Filter/Block.pm
++++ b/lib/POE/Filter/Block.pm
+@@ -18,7 +18,7 @@
+ sub MAX_BUFFER     () { 6 }
+ sub FIRST_UNUSED   () { 7 }
+ 
+-use base 'Exporter';
++use Exporter 'import';
+ our @EXPORT_OK = qw( FIRST_UNUSED );
+ 
+ #------------------------------------------------------------------------------
+--- a/lib/POE/Filter/Grep.pm
++++ b/lib/POE/Filter/Grep.pm
+@@ -17,7 +17,7 @@
+ 
+ sub FIRST_UNUSED     () { 3 }  # First unused $self offset.
+ 
+-use base 'Exporter';
++use Exporter 'import';
+ our @EXPORT_OK = qw( FIRST_UNUSED );
+ 
+ 
+--- a/lib/POE/Filter/HTTPD.pm
++++ b/lib/POE/Filter/HTTPD.pm
+@@ -44,7 +44,7 @@
+ my $HTTP_1_0 = _http_version("HTTP/1.0");
+ my $HTTP_1_1 = _http_version("HTTP/1.1");
+ 
+-use base 'Exporter';
++use Exporter 'import';
+ our @EXPORT_OK = qw( FIRST_UNUSED );
+ 
+ 
+--- a/lib/POE/Filter/Line.pm
++++ b/lib/POE/Filter/Line.pm
+@@ -23,7 +23,7 @@
+ sub AUTO_STATE_FIRST  () { 0x01 }
+ sub AUTO_STATE_SECOND () { 0x02 }
+ 
+-use base 'Exporter';
++use Exporter 'import';
+ our @EXPORT_OK = qw( FIRST_UNUSED );
+ 
+ #------------------------------------------------------------------------------
+--- a/lib/POE/Filter/Map.pm
++++ b/lib/POE/Filter/Map.pm
+@@ -17,7 +17,7 @@
+ 
+ sub FIRST_UNUSED     () { 3 }  # First unused $self offset.
+ 
+-use base 'Exporter';
++use Exporter 'import';
+ our @EXPORT_OK = qw( FIRST_UNUSED );
+ 
+ 
+--- a/lib/POE/Filter/RecordBlock.pm
++++ b/lib/POE/Filter/RecordBlock.pm
+@@ -17,7 +17,7 @@
+ sub CHECKPUT  () { 3 };
+ sub FIRST_UNUSED () { 4 }
+ 
+-use base 'Exporter';
++use Exporter 'import';
+ our @EXPORT_OK = qw( FIRST_UNUSED );
+ 
+ 
+--- a/lib/POE/Filter/Reference.pm
++++ b/lib/POE/Filter/Reference.pm
+@@ -21,7 +21,7 @@
+ sub BAD_BUFFER () { 6 }
+ sub FIRST_UNUSED   () { 7 }
+ 
+-use base 'Exporter';
++use Exporter 'import';
+ our @EXPORT_OK = qw( FIRST_UNUSED );
+ 
+ my %KNOWN_PARAMS = (
+@@ -39,7 +39,7 @@
+ 
+   my @packages = qw(Storable FreezeThaw YAML);
+   foreach my $package (@packages) {
+-    eval { require "$package.pm"; import $package (); };
++    eval { require "$package.pm"; $package->import(); };
+     if ($@) {
+       warn $@;
+       next;
+--- a/lib/POE/Filter/Stackable.pm
++++ b/lib/POE/Filter/Stackable.pm
+@@ -21,7 +21,7 @@
+ 
+ sub FIRST_UNUSED () { 1 }  # First unused $self offset.
+ 
+-use base 'Exporter';
++use Exporter 'import';
+ our @EXPORT_OK = qw( FIRST_UNUSED );
+ 
+ #------------------------------------------------------------------------------
+--- a/lib/POE/Resource/Aliases.pm
++++ b/lib/POE/Resource/Aliases.pm
+@@ -91,7 +91,8 @@
+ sub _data_alias_clear_session {
+   my ($self, $sid) = @_;
+   return unless exists $kr_ses_to_alias{$sid}; # avoid autoviv
+-  while (my ($alias, $ses_ref) = each %{$kr_ses_to_alias{$sid}}) {
++  foreach my $alias (keys %{$kr_ses_to_alias{$sid}}) {
++    my $ses_ref = $kr_ses_to_alias{$sid}{$alias};
+     $self->_data_alias_remove($ses_ref, $alias);
+   }
+   delete $kr_ses_to_alias{$sid};

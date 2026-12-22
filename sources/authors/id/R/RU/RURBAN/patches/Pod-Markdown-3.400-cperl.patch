@@ -1,0 +1,20 @@
+--- a/lib/Pod/Markdown.pm	2026-12-22 11:37:50.954521203 +0000
++++ b/lib/Pod/Markdown.pm	2026-12-22 11:37:50.957320162 +0000
+@@ -468,7 +468,7 @@
+ # suffix test later after the string is complete (since we don't know what
+ # strings might come after this one).
+ 
+-my %_escape =
++my %_escape = (my @_escape =
+   map {
+     my ($k, $v) = split /:/;
+     # Put the "code" marker before the char instead of after so that it doesn't
+@@ -482,7 +482,7 @@
+       $k.'_re'   => qr/$re/,
+     )
+   }
+-    qw( amp:& lt:< );
++    qw( amp:& lt:< ));
+ 
+ # Make the values of this private var available to the tests.
+ sub __escape_sequences { %_escape }

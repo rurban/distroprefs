@@ -1,0 +1,88 @@
+diff -r a/lib/RDF/Trine/Model.pm b/lib/RDF/Trine/Model.pm
+--- a/lib/RDF/Trine/Model.pm	2026-12-22 12:10:15.534802593 +0000
++++ b/lib/RDF/Trine/Model.pm	2026-12-22 12:10:25.589970623 +0000
+@@ -984,7 +984,7 @@
+ # 					my $sts	= $self->get_statements( $n );
+ 					my @s	= grep { not($seen{$_->{'o'}->sse}) } $sts->get_all;
+ # 					warn "+ " . $_->as_string . "\n" for (@s);
+-					push(@statements, map { RDF::Trine::Statement->new($n, @{ $_ }{qw(p o)}) } @s);
++					push(@statements, map { RDF::Trine::Statement->new($n, $_->{p}, $_->{o}) } @s);
+ 				} catch RDF::Trine::Error::UnimplementedError with {
+ 					$l->debug('[model] Ignored UnimplementedError in bounded_description: ' . $_[0]->{'-text'});
+ 				};
+@@ -996,7 +996,7 @@
+ # 					my $sts	= $self->get_statements( undef, undef, $n );
+ 					my @s	= grep { not($seen{$_->{'s'}->sse}) and not($_->{'s'}->equal($n)) } $sts->get_all;
+ # 					warn "- " . $_->as_string . "\n" for (@s);
+-					push(@statements, map { RDF::Trine::Statement->new(@{ $_ }{qw(s p)}, $n) } @s);
++					push(@statements, map { RDF::Trine::Statement->new($_->{s}, $_->{p}, $n) } @s);
+ 				} catch RDF::Trine::Error::UnimplementedError with {
+ 					$l->debug('[model] Ignored UnimplementedError in bounded_description: ' . $_[0]->{'-text'});
+ 				};
+diff -r a/lib/RDF/Trine/Pattern.pm b/lib/RDF/Trine/Pattern.pm
+--- a/lib/RDF/Trine/Pattern.pm	2026-12-22 12:10:15.545767221 +0000
++++ b/lib/RDF/Trine/Pattern.pm	2026-12-22 12:10:27.860812140 +0000
+@@ -279,7 +279,8 @@
+ 
+ 	# Group triple subpatterns with just one triple pattern
+ 	my $just_ones;
+-	while (my ($name, $data) = each(%structure_counts)) {
++	foreach my $name (keys %structure_counts) {
++		my $data = $structure_counts{$name};
+ 		if($data->{'common_variable_count'} <= 1) {
+ 			$just_ones->{'common_variable_count'} = 1;
+ 			$just_ones->{'string_sum'} = 1;
+diff -r a/lib/RDF/Trine/Store/DBI.pm b/lib/RDF/Trine/Store/DBI.pm
+--- a/lib/RDF/Trine/Store/DBI.pm	2026-12-22 12:10:15.523767141 +0000
++++ b/lib/RDF/Trine/Store/DBI.pm	2026-12-22 12:10:20.739536218 +0000
+@@ -332,7 +332,7 @@
+ 					my @cols	= map { $self->_column_name( $nodename, $_ ) } qw(Value Language Datatype);
+ 					$cols[0]	= decode('utf8', $cols[0]);
+ 					$cols[2]	= decode('utf8', $cols[2]);
+-					push( @triple, RDF::Trine::Node::Literal->new( @{ $row }{ @cols } ) );
++					push( @triple, RDF::Trine::Node::Literal->new( map { $row->{$_} } @cols ) );
+ 				} else {
+ 					warn "node isn't nil or a resource, blank, or literal?" . Dumper($row);
+ 					goto NEXTROW;
+@@ -465,7 +465,7 @@
+ 				return RDF::Trine::Node::Blank->new( $row->{ $name } );
+ 			} elsif (defined $row->{ $value }) {
+ 				my @cols	= map { $self->_column_name( $_ ) } qw(Value Language Datatype);
+-				return RDF::Trine::Node::Literal->new( @{ $row }{ @cols } );
++				return RDF::Trine::Node::Literal->new( map { $row->{$_} } @cols );
+ 			} else {
+ 				return;
+ 			}
+diff -r a/lib/RDF/Trine/Store/Hexastore.pm b/lib/RDF/Trine/Store/Hexastore.pm
+--- a/lib/RDF/Trine/Store/Hexastore.pm	2026-12-22 12:10:15.514574680 +0000
++++ b/lib/RDF/Trine/Store/Hexastore.pm	2026-12-22 12:10:20.737717914 +0000
+@@ -255,7 +255,7 @@
+ 			my $id	= shift(@local_list);
+ 			my %data	= map { $_ => $nodes[ NODEMAP->{ $_ } ] } @dkeys;
+ 			$data{ $ukey }	= $self->_id2node( $id );
+-			my $st	= RDF::Trine::Statement->new( @data{qw(subject predicate object)} );
++			my $st	= RDF::Trine::Statement->new( map { $data{$_} } qw(subject predicate object) );
+ 			return $st;
+ 		};
+ 		return RDF::Trine::Iterator::Graph->new( $sub );
+@@ -311,7 +311,7 @@
+ 			my $id	= shift(@local_list);
+ 			my %data	= ($dkey => $nodes[ NODEMAP->{ $dkey } ]);
+ 			@data{ @ukeys }	= map { $self->_id2node( $_ ) } ($ukey1, $id);
+-			my $st	= RDF::Trine::Statement->new( @data{qw(subject predicate object)} );
++			my $st	= RDF::Trine::Statement->new( map { $data{$_} } qw(subject predicate object) );
+ 			return $st;
+ 		};
+ 		return RDF::Trine::Iterator::Graph->new( $sub );
+diff -r a/lib/RDF/Trine/Store/LanguagePreference.pm b/lib/RDF/Trine/Store/LanguagePreference.pm
+--- a/lib/RDF/Trine/Store/LanguagePreference.pm	2026-12-22 12:10:15.507838190 +0000
++++ b/lib/RDF/Trine/Store/LanguagePreference.pm	2026-12-22 12:10:20.735769529 +0000
+@@ -110,7 +110,7 @@
+ sub _new_with_config {
+ 	my $class	= shift;
+ 	my $config	= shift;
+-	return $class->new( @{ $config }{ qw(store preferred_languages) } );
++	return $class->new( map { $config->{$_} } qw(store preferred_languages) );
+ }
+ 
+ sub _config_meta {

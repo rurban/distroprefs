@@ -1,0 +1,11 @@
+--- a/lib/FormValidator/Simple/Validator.pm	2026-12-22 12:30:34.724731562 +0000
++++ b/lib/FormValidator/Simple/Validator.pm	2026-12-22 12:30:34.738663908 +0000
+@@ -1,6 +1,7 @@
+ package FormValidator::Simple::Validator;
+ use strict;
+-use base qw/Class::Data::Inheritable/;
++# cperl: base makes @ISA read-only, plugins are pushed onto @ISA
++use parent qw/Class::Data::Inheritable/;
+ 
+ use FormValidator::Simple::Constants;
+ use FormValidator::Simple::Exception;

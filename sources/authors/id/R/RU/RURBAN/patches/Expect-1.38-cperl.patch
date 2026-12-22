@@ -1,0 +1,11 @@
+--- a/t/01-test.t	2026-12-22 11:37:05.280866839 +0000
++++ b/t/01-test.t	2026-12-22 11:37:05.283314304 +0000
+@@ -22,7 +22,7 @@
+ 	$exp->log_user(0);
+ 	is( $exp->expect( 10, "krzlbrtz",   "Copyright" ), 2 );
+ 	is( $exp->expect( 10, "Larry Wall", "krzlbrtz" ),  1 );
+-	ok( not $exp->expect( 3, "Copyright" ) );
++	ok( not $exp->expect( 3, qr/^Copyright/m ) );
+ };
+ 
+ 

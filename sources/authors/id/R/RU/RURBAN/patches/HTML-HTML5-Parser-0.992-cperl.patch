@@ -1,0 +1,11 @@
+--- a/lib/HTML/HTML5/Parser.pm	2026-12-22 12:52:01.608610845 +0000
++++ b/lib/HTML/HTML5/Parser.pm	2026-12-22 12:52:01.617306339 +0000
+@@ -262,7 +262,7 @@
+ {
+ 	my $class_or_self = shift;
+ 	
+-	my %args = map { ref($_) eq 'HASH' ? (%$_) : $_ } @_;
++	my %args = (my @args = map { ref($_) eq q(HASH) ? (%$_) : $_ } @_); # cperl: strict hashpairs
+ 	my $URI = delete($args{URI});
+ 	$URI = "$URI" if defined $URI; # stringify in case it is an URI object
+ 	my $parser = ref($class_or_self)

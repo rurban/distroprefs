@@ -1,0 +1,11 @@
+--- a/autovivification.xs
++++ b/autovivification.xs
+@@ -80,7 +80,7 @@
+   SV *val;
+ 
+   if (SvREADONLY(sv))
+-   Perl_croak_no_modify();
++   croak_no_modify();
+ 
+   /* Inlined prepare_SV_for_RV() */
+   if (SvTYPE(sv) < SVt_PV && SvTYPE(sv) != SVt_IV) {

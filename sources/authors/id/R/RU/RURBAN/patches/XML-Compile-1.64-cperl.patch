@@ -1,0 +1,65 @@
+diff -r a/lib/XML/Compile/Translate/Reader.pm b/lib/XML/Compile/Translate/Reader.pm
+--- a/lib/XML/Compile/Translate/Reader.pm	2026-12-22 12:15:57.172714771 +0000
++++ b/lib/XML/Compile/Translate/Reader.pm	2026-12-22 12:15:57.191949126 +0000
+@@ -617,7 +617,8 @@
+     @elems > 1 || @attrs and return
+     sub { my $tree    = shift or return ();
+           my $node    = $tree->node;
+-          my %complex = ((map $_->($tree), @elems), (map $_->($node), @attrs));
++          my @complex = ((map $_->($tree), @elems), (map $_->($node), @attrs));
++          my %complex = @complex;
+ 
+ #if($tree->currentChild)
+ #{   warn "COMPLEX ELEMS($tag) @e;@a";
+diff -r a/lib/XML/Compile/Translate/Template.pm b/lib/XML/Compile/Translate/Template.pm
+--- a/lib/XML/Compile/Translate/Template.pm	2026-12-22 12:15:57.167691523 +0000
++++ b/lib/XML/Compile/Translate/Template.pm	2026-12-22 12:15:57.190421854 +0000
+@@ -167,7 +167,7 @@
+           else
+           {   $data->{tag}      = $multi;
+               $data->{is_array} = 1;
+-              bless $data, 'REP-BLOCK';
++              bless $data, 'REP_BLOCK';
+           }
+           $data;
+         };
+@@ -740,7 +740,7 @@
+         push @subs, @sub;
+     }
+ 
+-    if(ref $ast eq 'REP-BLOCK')
++    if(ref $ast eq 'REP_BLOCK')
+     {  # repeated block
+        @subs or @subs = '';
+        $subs[0] =~ s/^  /{ / or $subs[0] =~ s/^\s*$/{/;
+@@ -757,7 +757,7 @@
+     }
+ 
+     my $kind = $ast->{kind} || '';
+-    if(ref $ast eq 'REP-BLOCK')
++    if(ref $ast eq 'REP_BLOCK')
+     {   s/^(.)/  $1/ for @subs;
+         $subs[0] =~ s/^ ?/[/;
+         push @lines, "$tag => ", @subs , ']';
+@@ -906,7 +906,7 @@
+ 
+     my @elems = @{$ast->{elems} || []};
+     foreach my $elem (@elems)
+-    {   if(ref $elem eq 'BLOCK' || ref $elem eq 'REP-BLOCK')
++    {   if(ref $elem eq 'BLOCK' || ref $elem eq 'REP_BLOCK')
+         {   push @res, $self->_xmlAny($doc, $elem, $indent, $args);
+         }
+         elsif($elem->{tag} eq '_')
+diff -r a/lib/XML/Compile/Translate/Writer.pm b/lib/XML/Compile/Translate/Writer.pm
+--- a/lib/XML/Compile/Translate/Writer.pm	2026-12-22 12:15:57.178071661 +0000
++++ b/lib/XML/Compile/Translate/Writer.pm	2026-12-22 12:15:57.193177955 +0000
+@@ -827,7 +827,8 @@
+ {   my ($self, $path, $type, %done) = @_;
+ 
+     keys %done or return bless sub { () }, 'BLOCK';
+-    my %do = map { @$_ } values %done;
++    my @do = map { @$_ } values %done;
++    my %do = @do;
+ 
+     bless
+     sub { my ($doc, $values) = @_;

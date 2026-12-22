@@ -1,0 +1,9 @@
+--- a/t/without.t	2026-12-22 13:14:31.365736033 +0000
++++ b/t/without.t	2026-12-22 13:14:31.367799698 +0000
+@@ -1,5 +1,6 @@
+ use Test::More;;
+ use strict;
++no if scalar("$^V" =~ /c$/), strict => "names"; # cperl: invalid class name in bless
+ $^W = 1;
+ 
+ use lib 't/lib';

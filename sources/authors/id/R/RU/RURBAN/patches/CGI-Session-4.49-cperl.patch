@@ -1,0 +1,11 @@
+--- a/lib/CGI/Session.pm	2026-12-22 12:18:09.607483573 +0000
++++ b/lib/CGI/Session.pm	2026-12-22 12:18:09.613965314 +0000
+@@ -147,7 +147,7 @@
+ 
+     require Text::Abbrev;
+     my $abbrev = Text::Abbrev::abbrev( "driver", "serializer", "id" );
+-    my %dsn_map = map { split /:/ } (split /;/, $dsn_str);
++    my %dsn_map = (my @dsn_map = map { split /:/ } (split /;/, $dsn_str)); # cperl: strict hashpairs
+     my %dsn  = map { $abbrev->{lc $_}, lc $dsn_map{$_} } keys %dsn_map;
+     return \%dsn;
+ }

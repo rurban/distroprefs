@@ -1,0 +1,19 @@
+--- a/lib/MooseX/POE/Meta/Trait/Class.pm	2026-12-22 12:51:51.610942080 +0000
++++ b/lib/MooseX/POE/Meta/Trait/Class.pm	2026-12-22 12:52:01.597765806 +0000
+@@ -41,14 +41,14 @@
+     # Currently Moose::Meta::Class->meta isn't a MMC. It should be, and it
+     # should also be a Moose::Object so does works on it.
+     my %events
+-        = map {
++        = (my @events = map { # cperl: strict hashpairs
+         my $m = $_;
+         map { $_ => $m->get_state_method_name($_) } $m->get_events
+         }
+         grep {
+         $_->meta->can('does_role') && $_->meta->does_role($wanted_role)
+         }
+-        map { $_->meta } $self->linearized_isa;
++        map { $_->meta } $self->linearized_isa);
+     return %events;
+ }
+ 

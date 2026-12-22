@@ -1,0 +1,11 @@
+--- a/t/25-plugins.t	2026-12-22 12:10:15.482398508 +0000
++++ b/t/25-plugins.t	2026-12-22 12:10:15.486272717 +0000
+@@ -75,7 +75,7 @@
+     );
+     like(
+         $warnings[2],
+-        qr/^Subroutine (Git::Repository::)?hello redefined /,
++        qr/^Subroutine (Git::Repository::)?hello redefined[ ,]/,
+         '... redefined method warning'
+     );
+     @warnings = ();

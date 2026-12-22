@@ -1,0 +1,12 @@
+--- a/t/no-registry.t	2026-12-22 13:14:31.339558367 +0000
++++ b/t/no-registry.t	2026-12-22 13:14:37.509033451 +0000
+@@ -9,7 +9,8 @@
+   require 't/test-lib.pl';
+ 
+   package My::DB;
+-  use base 'Rose::DB';
++  # cperl: base makes @ISA read-only, t/test-lib.pl sets @My::DB::ISA
++  use parent q(Rose::DB);
+   My::DB->use_private_registry;
+ }
+ 

@@ -1,0 +1,8 @@
+--- a/t/Test/Expander/is_deeply.t	2026-12-22 12:18:09.601863856 +0000
++++ b/t/Test/Expander/is_deeply.t	2026-12-22 12:18:09.603358576 +0000
+@@ -1,4 +1,5 @@
+ use strict;
++no if scalar("$^V" =~ /c$/), strict => "names"; # cperl: invalid class name in bless
+ use warnings
+   FATAL    => qw( all ),
+   NONFATAL => qw( deprecated exec internal malloc newline once portable redefine recursion uninitialized );

@@ -1,0 +1,13 @@
+--- a/lib/Getopt/Lucid/Exception.pm	2026-12-22 12:51:51.542290218 +0000
++++ b/lib/Getopt/Lucid/Exception.pm	2026-12-22 12:51:51.551128713 +0000
+@@ -6,8 +6,8 @@
+ 
+ our $VERSION = '1.10';
+ 
+-use Exporter;
+-our @ISA = qw/Exporter Exception::Class::Base/;
++# cperl: Exception::Class sets a read-only @ISA via base.pm
++use Exporter qw(import);
+ our @EXPORT = qw( throw_spec throw_argv throw_usage);
+ 
+ use Exception::Class 1.23 (

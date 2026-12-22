@@ -1,0 +1,13 @@
+--- a/lib/Exporter/Easy.pm
++++ b/lib/Exporter/Easy.pm
+@@ -129,7 +129,10 @@
+ 	no strict 'refs';
+ 	if ($isa)
+ 	{
++		my $ro = Internals::SvREADONLY(@{"$callpkg\::ISA"}); # cperl: base.pm closes @ISA
++		Internals::SvREADONLY(@{"$callpkg\::ISA"}, 0) if $ro;
+ 		push(@{"$callpkg\::ISA"}, "Exporter");
++		Internals::SvREADONLY(@{"$callpkg\::ISA"}, 1) if $ro;
+ 	}
+ 
+ 	@{"$callpkg\::EXPORT"} = @will_export if @will_export;

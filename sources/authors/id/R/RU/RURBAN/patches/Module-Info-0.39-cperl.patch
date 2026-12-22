@@ -1,0 +1,19 @@
+--- a/lib/B/Module/Info.pm
++++ b/lib/B/Module/Info.pm
+@@ -401,6 +401,16 @@
+           $class ? " via $class" : '',
+           $B::Utils::file, $B::Utils::line;
+     }
++    # cperl: a statically resolved method call is a gv op with OPpGV_WASMETHOD
++    elsif( defined &B::OPpGV_WASMETHOD and
++           my($gvop) = grep { $_->name eq "gv" and $_->private & B::OPpGV_WASMETHOD() } @kids ) {
++        my $class = _class_or_object_method(@kids);
++        printf "%s method call to %s%s at \"%s\" line %d\n",
++          $class ? "class" : "object",
++          gv_or_padgv($gvop)->NAME,
++          $class ? " via $class" : q{},
++          $B::Utils::file, $B::Utils::line;
++    }
+     # dynamic method call
+     elsif( my($kid) = grep $_->name eq 'method', @kids ) {
+         my $class = _class_or_object_method(@kids);

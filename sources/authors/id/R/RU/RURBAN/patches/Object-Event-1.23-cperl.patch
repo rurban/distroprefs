@@ -1,0 +1,11 @@
+--- a/t/20_forward_legacy.t	2026-12-22 12:51:51.583823494 +0000
++++ b/t/20_forward_legacy.t	2026-12-22 12:51:51.588147214 +0000
+@@ -7,7 +7,7 @@
+ 
+ use base qw/Object::Event/;
+ 
+-our @ISA = qw/Object::Event/;
++# cperl: base makes @ISA read-only
+ 
+ package main;
+ use common::sense;

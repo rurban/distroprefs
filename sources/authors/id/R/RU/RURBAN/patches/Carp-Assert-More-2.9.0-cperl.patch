@@ -1,0 +1,11 @@
+--- a/t/assert_isa_in.t	2026-12-22 11:37:05.274919508 +0000
++++ b/t/assert_isa_in.t	2026-12-22 11:37:05.276764377 +0000
+@@ -10,7 +10,7 @@
+ 
+ my $rc = eval 'assert_isa_in(undef)';
+ is( $rc, undef, 'Fails the eval' );
+-like( $@, qr/Not enough arguments for Carp::Assert::More::assert_isa_in/, 'Prototype requires two arguments' );
++like( $@, qr/Not enough arguments for (?:subroutine entry )?Carp::Assert::More::assert_isa_in/, 'Prototype requires two arguments' );
+ 
+ dies_ok { assert_isa_in(undef, undef) } 'Dies with one undef argument';
+ dies_ok { assert_isa_in(bless({}, 'x'), [] ) } 'No types passed in';
