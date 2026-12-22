@@ -1,0 +1,46 @@
+diff -r a/Alias.xs b/Alias.xs
+--- a/Alias.xs	2026-03-11 17:22:56.000000000 +0000
++++ b/Alias.xs	2026-12-22 17:08:01.065464714 +0000
+@@ -2287,6 +2287,7 @@
+ 	cLISTOPx(lsop)->op_first = pmop;
+ #if (PERL_COMBI_VERSION >= 5021006)
+ 	pmop->op_type = OP_CUSTOM;
++	pmop->op_targ = 0; /* not a pad index, the type stored by op_null */
+ #endif
+ 	pmop->op_next = pmop;
+ 	cUNOPx(pmop)->op_first = cvop;
+diff -r a/lib/Data/Alias.pm b/lib/Data/Alias.pm
+--- a/lib/Data/Alias.pm	2026-03-11 17:25:34.000000000 +0000
++++ b/lib/Data/Alias.pm	2026-12-22 14:44:04.610135484 +0000
+@@ -7,15 +7,16 @@
+ 
+ our $VERSION = '1.30';
+ 
+-use base 'Exporter';
+-use base 'DynaLoader';
++require Exporter;
++require DynaLoader;
++our @ISA = qw(Exporter DynaLoader);
+ 
+ our @EXPORT = qw(alias);
+ our @EXPORT_OK = qw(alias copy deref);
+ our %EXPORT_TAGS = (all => \@EXPORT_OK);
+ 
+ bootstrap Data::Alias $VERSION;
+-pop our @ISA;
++pop @ISA;
+ 
+ =head1 NAME
+ 
+diff -r a/t/03_copy.t b/t/03_copy.t
+--- a/t/03_copy.t	2021-04-22 14:56:25.000000000 +0000
++++ b/t/03_copy.t	2026-12-22 14:45:45.563071400 +0000
+@@ -26,7 +26,7 @@
+ isnt $r[1], \$y;
+ isnt $r[2], \$z;
+ 
+-sub mortal { 42 }
++sub mortal { wantarray ? 42 : 42 } # not inlined by cperl
+ sub nonmortal () { 42 }
+ 
+ $x = "".\mortal;
