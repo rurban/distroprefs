@@ -1,0 +1,10 @@
+--- a/inc/My/Builder.pm
++++ b/inc/My/Builder.pm
+@@ -141,6 +141,7 @@
+ 		];
+ 		push(@{$extra_compiler_flags}, '-DUSE_THREADS') if defined $Config{usethreads};
+ 		push(@{$extra_compiler_flags}, '-fPIC')         if $^O ne 'MSWin32';
++		push(@{$extra_compiler_flags}, qw(-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types -Wno-error=int-conversion)) if $Config{gccversion} && $Config{gccversion} !~ /clang/i;
+ 		$file_flags{$sub_file} = {
+ 			extra_compiler_flags => $extra_compiler_flags,
+ 			extra_linker_flags => [

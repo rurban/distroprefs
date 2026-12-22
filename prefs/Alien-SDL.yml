@@ -1,0 +1,9 @@
+---
+comment: |
+  use the installed SDL (sdl12-compat), the bundled SDL source fails with gcc 16.
+  --with-sdl-config is ignored ("Unknown option"), and CPAN forces
+  PERL_MM_USE_DEFAULT=1, so pick [1] already installed SDL on stdin
+match:
+  distribution: "^FROGGS/Alien-SDL-1\."
+pl:
+  commandline: "echo 1 | env PERL_MM_USE_DEFAULT= $PERL Build.PL"

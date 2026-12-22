@@ -1,0 +1,18 @@
+---
+comment: |
+  gcc 14+/C23: build in gnu17, implicit declarations and pointer mismatches as warnings.
+  cperl: use base 'Exporter' makes @ISA read-only, then our @ISA = qw(Exporter ...) dies.
+  Exporter is in @ISA already, drop the use base.
+match:
+  distribution: "^FROGGS/SDL-2\.548"
+  perlconfig:
+    usecperl: "define"
+patches:
+  - "RURBAN/patches/SDL-2.548-gcc16.patch"
+  - "RURBAN/patches/SDL-2.548-cperl.patch"
+---
+comment: "gcc 14+/C23: build in gnu17, implicit declarations and pointer mismatches as warnings"
+match:
+  distribution: "^FROGGS/SDL-2\.548"
+patches:
+  - "RURBAN/patches/SDL-2.548-gcc16.patch"

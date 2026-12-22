@@ -1,0 +1,400 @@
+--- a/lib/SDL/Audio.pm
++++ b/lib/SDL/Audio.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Audio;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Audio'} };
+ our %EXPORT_TAGS = (
+ 	all    => \@EXPORT,
+--- a/lib/SDL/AudioCVT.pm
++++ b/lib/SDL/AudioCVT.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::AudioCVT;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Audio'} };
+ our %EXPORT_TAGS = (
+ 	all    => \@EXPORT,
+--- a/lib/SDL/AudioSpec.pm
++++ b/lib/SDL/AudioSpec.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::AudioSpec;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Audio'} };
+ our %EXPORT_TAGS = (
+ 	all    => \@EXPORT,
+--- a/lib/SDL/CD.pm
++++ b/lib/SDL/CD.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::CD;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::CDROM'} };
+ our %EXPORT_TAGS = (
+ 	all        => \@EXPORT,
+--- a/lib/SDL/CDROM.pm
++++ b/lib/SDL/CDROM.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::CDROM;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::CDROM'} };
+ our %EXPORT_TAGS = (
+ 	all        => \@EXPORT,
+--- a/lib/SDL/CDTrack.pm
++++ b/lib/SDL/CDTrack.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::CDTrack;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::CDROM'} };
+ our %EXPORT_TAGS = (
+ 	all        => \@EXPORT,
+--- a/lib/SDL/Color.pm
++++ b/lib/SDL/Color.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Color;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Video'} };
+ our %EXPORT_TAGS = (
+ 	all     => \@EXPORT,
+--- a/lib/SDL/Event.pm
++++ b/lib/SDL/Event.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Event;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Events'} };
+ our %EXPORT_TAGS = (
+ 	all    => \@EXPORT,
+--- a/lib/SDL/Events.pm
++++ b/lib/SDL/Events.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Events;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Events'} };
+ our %EXPORT_TAGS = (
+ 	all    => \@EXPORT,
+--- a/lib/SDL/GFX/BlitFunc.pm
++++ b/lib/SDL/GFX/BlitFunc.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::GFX::BlitFunc;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::GFX'} };
+ our %EXPORT_TAGS = (
+ 	all       => \@EXPORT,
+--- a/lib/SDL/GFX/FPSManager.pm
++++ b/lib/SDL/GFX/FPSManager.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::GFX::FPSManager;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::GFX'} };
+ our %EXPORT_TAGS = (
+ 	all       => \@EXPORT,
+--- a/lib/SDL/GFX/Framerate.pm
++++ b/lib/SDL/GFX/Framerate.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::GFX::Framerate;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::GFX'} };
+ our %EXPORT_TAGS = (
+ 	all       => \@EXPORT,
+--- a/lib/SDL/GFX/ImageFilter.pm
++++ b/lib/SDL/GFX/ImageFilter.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::GFX::ImageFilter;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::GFX'} };
+ our %EXPORT_TAGS = (
+ 	all       => \@EXPORT,
+--- a/lib/SDL/GFX/Primitives.pm
++++ b/lib/SDL/GFX/Primitives.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::GFX::Primitives;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::GFX'} };
+ our %EXPORT_TAGS = (
+ 	all  => \@EXPORT,
+--- a/lib/SDL/GFX/Rotozoom.pm
++++ b/lib/SDL/GFX/Rotozoom.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::GFX::Rotozoom;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::GFX'} };
+ our %EXPORT_TAGS = (
+ 	all       => \@EXPORT,
+--- a/lib/SDL/GFX.pm
++++ b/lib/SDL/GFX.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::GFX;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::GFX'} };
+ our %EXPORT_TAGS = (
+ 	all  => \@EXPORT,
+--- a/lib/SDL/Image.pm
++++ b/lib/SDL/Image.pm
+@@ -15,7 +15,6 @@
+ 
+ bootstrap SDL::Image;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Image'} };
+ our %EXPORT_TAGS = (
+ 	all  => \@EXPORT,
+--- a/lib/SDL/Mixer/Channels.pm
++++ b/lib/SDL/Mixer/Channels.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Mixer::Channels;
+ 
+-use base 'Exporter';
+ our @EXPORT = (
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Mixer'} },
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Audio'} }
+--- a/lib/SDL/Mixer/Effects.pm
++++ b/lib/SDL/Mixer/Effects.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Mixer::Effects;
+ 
+-use base 'Exporter';
+ our @EXPORT = (
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Mixer'} },
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Audio'} }
+--- a/lib/SDL/Mixer/Groups.pm
++++ b/lib/SDL/Mixer/Groups.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Mixer::Groups;
+ 
+-use base 'Exporter';
+ our @EXPORT = (
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Mixer'} },
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Audio'} }
+--- a/lib/SDL/Mixer/MixChunk.pm
++++ b/lib/SDL/Mixer/MixChunk.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Mixer::MixChunk;
+ 
+-use base 'Exporter';
+ our @EXPORT = (
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Mixer'} },
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Audio'} }
+--- a/lib/SDL/Mixer/MixMusic.pm
++++ b/lib/SDL/Mixer/MixMusic.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Mixer::MixMusic;
+ 
+-use base 'Exporter';
+ our @EXPORT = (
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Mixer'} },
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Audio'} }
+--- a/lib/SDL/Mixer/Music.pm
++++ b/lib/SDL/Mixer/Music.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Mixer::Music;
+ 
+-use base 'Exporter';
+ our @EXPORT = (
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Mixer'} },
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Audio'} }
+--- a/lib/SDL/Mixer/Samples.pm
++++ b/lib/SDL/Mixer/Samples.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Mixer::Samples;
+ 
+-use base 'Exporter';
+ our @EXPORT = (
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Mixer'} },
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Audio'} }
+--- a/lib/SDL/Mixer.pm
++++ b/lib/SDL/Mixer.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Mixer;
+ 
+-use base 'Exporter';
+ our @EXPORT = (
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Mixer'} },
+ 	@{ $SDL::Constants::EXPORT_TAGS{'SDL::Audio'} }
+--- a/lib/SDL/Net.pm
++++ b/lib/SDL/Net.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Net;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Net'} };
+ our %EXPORT_TAGS = (
+ 	all      => \@EXPORT,
+--- a/lib/SDL/Overlay.pm
++++ b/lib/SDL/Overlay.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Overlay;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Video'} };
+ our %EXPORT_TAGS = (
+ 	all     => \@EXPORT,
+--- a/lib/SDL/Palette.pm
++++ b/lib/SDL/Palette.pm
+@@ -15,7 +15,6 @@
+ 
+ bootstrap SDL::Palette;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Video'} };
+ our %EXPORT_TAGS = (
+ 	all     => \@EXPORT,
+--- a/lib/SDL/Pango/Context.pm
++++ b/lib/SDL/Pango/Context.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Pango::Context;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Pango'} };
+ our %EXPORT_TAGS = (
+ 	all       => \@EXPORT,
+--- a/lib/SDL/Pango.pm
++++ b/lib/SDL/Pango.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Pango;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Pango'} };
+ our %EXPORT_TAGS = (
+ 	all       => \@EXPORT,
+--- a/lib/SDL/PixelFormat.pm
++++ b/lib/SDL/PixelFormat.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::PixelFormat;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Video'} };
+ our %EXPORT_TAGS = (
+ 	all     => \@EXPORT,
+--- a/lib/SDL/RWOps.pm
++++ b/lib/SDL/RWOps.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::RWOps;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::RWOps'} };
+ our %EXPORT_TAGS = (
+ 	all      => \@EXPORT,
+--- a/lib/SDL/Rect.pm
++++ b/lib/SDL/Rect.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Rect;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Video'} };
+ our %EXPORT_TAGS = (
+ 	all     => \@EXPORT,
+--- a/lib/SDL/Surface.pm
++++ b/lib/SDL/Surface.pm
+@@ -15,7 +15,6 @@
+ 
+ bootstrap SDL::Surface;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Video'} };
+ our %EXPORT_TAGS = (
+ 	all     => \@EXPORT,
+--- a/lib/SDL/TTF/Font.pm
++++ b/lib/SDL/TTF/Font.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::TTF::Font;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::TTF'} };
+ our %EXPORT_TAGS = (
+ 	all     => \@EXPORT,
+--- a/lib/SDL/TTF.pm
++++ b/lib/SDL/TTF.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::TTF;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::TTF'} };
+ our %EXPORT_TAGS = (
+ 	all     => \@EXPORT,
+--- a/lib/SDL/Video.pm
++++ b/lib/SDL/Video.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::Video;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Video'} };
+ our %EXPORT_TAGS = (
+ 	all     => \@EXPORT,
+--- a/lib/SDL/VideoInfo.pm
++++ b/lib/SDL/VideoInfo.pm
+@@ -14,7 +14,6 @@
+ 
+ bootstrap SDL::VideoInfo;
+ 
+-use base 'Exporter';
+ our @EXPORT      = @{ $SDL::Constants::EXPORT_TAGS{'SDL::Video'} };
+ our %EXPORT_TAGS = (
+ 	all     => \@EXPORT,
+--- a/lib/SDL.pm
++++ b/lib/SDL.pm
+@@ -45,7 +45,6 @@
+ #use SDL::Internal::Loader; See TODO near END{}
+ our @ISA = qw(Exporter DynaLoader);
+ 
+-use base 'Exporter';
+ our @EXPORT = @{ $SDL::Constants::EXPORT_TAGS{SDL} };
+ push @EXPORT, 'NULL';
+ our %EXPORT_TAGS = (
+--- a/lib/SDLx/SFont.pm
++++ b/lib/SDLx/SFont.pm
+@@ -8,7 +8,6 @@
+ use SDL::Constants ':SDL::TTF';
+ our @ISA = qw(Exporter DynaLoader SDL::Surface);
+ 
+-use base 'Exporter';
+ our @EXPORT = ('SDL_TEXTWIDTH');
+ 
+ our $VERSION = 2.548;

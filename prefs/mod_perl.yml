@@ -1,4 +1,18 @@
 ---
+comment: |
+  Fails with XSConfig or cperl. RT #117038.
+  cperl ships ExtUtils::Embed 1.36_01 (CoreList key 5.032000c), mod_perl
+  checks the perl5 entry for $] 5.032000
+match:
+  distribution: "mod_perl-2\.0"
+  perlconfig:
+    usecperl: "define"
+patches:
+  - "RURBAN/patches/mod_perl-MockConfig.patch"
+pl:
+  env:
+    MP_USE_MY_EXTUTILS_EMBED: 1
+---
 comment: Fails with XSConfig or cperl. RT #117038
 match:
   distribution: "mod_perl-2\.0"

@@ -1,0 +1,7 @@
+---
+comment: "without mod_perl2 Makefile.PL finds no apxs: use the system one"
+match:
+  distribution: "^SHAY/libapreq2-2\."
+pl:
+  args:
+    - "--with-apache2-apxs=/usr/bin/apxs"
