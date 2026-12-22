@@ -5,4 +5,4 @@ match:
   perlconfig:
     usecperl: "define"
 patches:
-  - "RURBAN/patches/Data-Dumper-2.193-cperl.patch"
+  - "RURBAN/patches/Data-Dumper-2.193-cperl-2.patch"
