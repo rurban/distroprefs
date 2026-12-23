@@ -1,8 +1,20 @@
 ---
-comment: "cperl: base.pm closes @ISA readonly"
+comment: |
+  cperl: base.pm closes @ISA readonly.
+  t/17_TCP_DoublePort.t clashes with other server tests under parallel testing
 match:
   distribution: "Net-Server-2\.018"
   perlconfig:
     usecperl: "define"
 patches:
   - "RURBAN/patches/Net-Server-2.018-cperl.patch"
+test:
+  env:
+    HARNESS_OPTIONS: ""
+---
+comment: "t/17_TCP_DoublePort.t clashes with other server tests under parallel testing"
+match:
+  distribution: "Net-Server-2\."
+test:
+  env:
+    HARNESS_OPTIONS: ""

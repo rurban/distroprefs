@@ -8,3 +8,11 @@ match:
   distribution: "YAML-0.80"
 patches:
   - "RURBAN/patches/YAML-0.80.patch"
+---
+comment: "cperl strict hashpairs: YAML::Error builds %$error_messages from single map elements, warns at every load"
+match:
+  distribution: "^TINITA/YAML-1\.321"
+  perlconfig:
+    usecperl: "define"
+patches:
+  - "RURBAN/patches/YAML-1.321-cperl.patch"

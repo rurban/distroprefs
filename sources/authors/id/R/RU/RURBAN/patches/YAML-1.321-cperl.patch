@@ -1,0 +1,19 @@
+--- a/lib/YAML/Error.pm
++++ b/lib/YAML/Error.pm
+@@ -32,7 +32,7 @@
+     $error_messages;
+ }
+ 
+-%$error_messages = map {s/^\s+//;s/\\n/\n/;$_} split "\n", <<'...';
++my @error_messages = map {s/^\s+//;s/\\n/\n/;$_} split "\n", <<'...';
+ YAML_PARSE_ERR_BAD_CHARS
+   Invalid characters in stream. This parser only supports printable ASCII
+ YAML_PARSE_ERR_BAD_MAJOR_VERSION
+@@ -148,6 +148,7 @@
+ YAML_LOAD_WARN_GLOB_IO
+   Can't load an IO filehandle. Yet!!!
+ ...
++%$error_messages = @error_messages; # cperl: strict hashpairs per map iteration
+ 
+ %line_adjust = map {($_, 1)}
+   qw(YAML_PARSE_ERR_BAD_MAJOR_VERSION
