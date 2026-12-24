@@ -1,0 +1,18 @@
+---
+comment: |
+  cperl: needs nothing from 5.36. cperl 5.32 has signatures, postfix deref and
+  say. Lower "use v5.36" to "use v5.32; use warnings;" (5.36 implies warnings).
+match:
+  distribution: "^LEMBARK/File-Util-SecureDir-v0\.1\.5\."
+  perlconfig:
+    usecperl: "define"
+patches:
+  - "RURBAN/patches/File-Util-SecureDir-v0.1.5-cperl.patch"
+---
+comment: "cperl: same as for v0.1.5"
+match:
+  distribution: "^LEMBARK/File-Util-SecureDir-v0\.1\.4\."
+  perlconfig:
+    usecperl: "define"
+patches:
+  - "RURBAN/patches/File-Util-SecureDir-v0.1.4-cperl.patch"

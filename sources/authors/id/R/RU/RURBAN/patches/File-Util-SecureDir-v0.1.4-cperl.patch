@@ -1,0 +1,261 @@
+--- File-Util-SecureDir-v0.1.4/META.json	2026-12-18 22:25:36.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/META.json	2026-12-24 11:10:05.106053427 +0000
+@@ -43,7 +43,7 @@
+             "File::Temp" : "0",
+             "List::Util" : "0",
+             "Test::More" : "0",
+-            "perl" : "5.036"
++            "perl" : "5.032"
+          }
+       }
+    },
+--- File-Util-SecureDir-v0.1.4/META.yml	2026-12-18 22:25:36.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/META.yml	2026-12-24 11:10:05.106607301 +0000
+@@ -29,6 +29,6 @@
+   File::Temp: '0'
+   List::Util: '0'
+   Test::More: '0'
+-  perl: '5.036'
++  perl: '5.032'
+ version: v0.1.4
+ x_serialization_backend: 'CPAN::Meta::YAML version 0.022'
+--- File-Util-SecureDir-v0.1.4/Makefile.PL	2026-12-18 21:48:06.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/Makefile.PL	2026-12-24 11:10:05.105353073 +0000
+@@ -15,13 +15,13 @@
+ 
+ BEGIN
+ {
+-    $min_perl = '5.036';
++    $min_perl = '5.032';
+ 
+     $] >= $min_perl
+     or do
+     {
+         printf STDERR
+-        "Perl v5.36.0 required--this is only v%vd,"
++        "Perl v5.32.0 required--this is only v%vd,"
+         . " File::Util::SecureDir does not support it.\n"
+         , $^V;
+ 
+@@ -29,7 +29,7 @@
+     };
+ }
+ 
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use ExtUtils::MakeMaker;
+ 
+--- File-Util-SecureDir-v0.1.4/lib/File/Util/SecureDir.pm	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/lib/File/Util/SecureDir.pm	2026-12-24 11:10:05.080844030 +0000
+@@ -2,7 +2,7 @@
+ # housekeeping
+ ########################################################################
+ package File::Util::SecureDir v0.1.4;
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use Carp        qw( carp croak );
+ use Config;
+@@ -694,7 +694,7 @@
+   # it must come before any module that filters directories.
+ 
+   #!/usr/bin/env perl
+-  use v5.36;
++  use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+   use File::Util::SecureDir qw( filter=same_owner );
+ 
+@@ -760,7 +760,7 @@
+ A script that wants a different level, including C<all>, says so first:
+ 
+   #!/usr/bin/env perl
+-  use v5.36;
++  use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+   use File::Util::SecureDir qw( filter=all );
+   use FindBin::libs;
+--- File-Util-SecureDir-v0.1.4/t/01-load.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/01-load.t	2026-12-24 11:10:05.082434780 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use Test::More;
+ 
+--- File-Util-SecureDir-v0.1.4/t/02-verbose-debug.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/02-verbose-debug.t	2026-12-24 11:10:05.084582385 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use Test::More;
+ 
+--- File-Util-SecureDir-v0.1.4/t/03-bad-input.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/03-bad-input.t	2026-12-24 11:10:05.085966444 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use Test::More;
+ 
+--- File-Util-SecureDir-v0.1.4/t/04-caller-restriction.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/04-caller-restriction.t	2026-12-24 11:10:05.087466934 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use Test::More;
+ 
+--- File-Util-SecureDir-v0.1.4/t/10-default-latch.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/10-default-latch.t	2026-12-24 11:10:05.088951364 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use File::Temp  qw( tempdir );
+ use Test::More;
+--- File-Util-SecureDir-v0.1.4/t/11-bare-filter.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/11-bare-filter.t	2026-12-24 11:10:05.090700995 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use File::Temp  qw( tempdir );
+ use Test::More;
+--- File-Util-SecureDir-v0.1.4/t/12-all.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/12-all.t	2026-12-24 11:10:05.091908083 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use File::Temp  qw( tempdir );
+ use Test::More;
+--- File-Util-SecureDir-v0.1.4/t/13-group_no_write.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/13-group_no_write.t	2026-12-24 11:10:05.093294192 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use File::Temp  qw( tempdir );
+ use Test::More;
+--- File-Util-SecureDir-v0.1.4/t/14-same_owner-euid.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/14-same_owner-euid.t	2026-12-24 11:10:05.094664172 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use File::Temp  qw( tempdir );
+ use List::Util  qw( first   );
+--- File-Util-SecureDir-v0.1.4/t/15-same_owner-mode.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/15-same_owner-mode.t	2026-12-24 11:10:05.095942010 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use File::Temp  qw( tempdir );
+ use Test::More;
+--- File-Util-SecureDir-v0.1.4/t/18-verbose-output.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/18-verbose-output.t	2026-12-24 11:10:05.097145598 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use File::Temp  qw( tempdir );
+ use Test::More;
+--- File-Util-SecureDir-v0.1.4/t/19-trim_sid.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/19-trim_sid.t	2026-12-24 11:10:05.098248185 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use Test::More;
+ 
+--- File-Util-SecureDir-v0.1.4/t/20-parse_sd.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/20-parse_sd.t	2026-12-24 11:10:05.099455113 +0000
+@@ -1,4 +1,4 @@
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ use Test::More;
+ BEGIN
+ {
+--- File-Util-SecureDir-v0.1.4/t/21-choose_sid.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/21-choose_sid.t	2026-12-24 11:10:05.100611981 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use Test::More;
+ 
+--- File-Util-SecureDir-v0.1.4/t/22-judge_sd.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/22-judge_sd.t	2026-12-24 11:10:05.102045601 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use Test::More;
+ 
+--- File-Util-SecureDir-v0.1.4/t/30-win32-process-sid.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/30-win32-process-sid.t	2026-12-24 11:10:05.103378629 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use Test::More;
+ 
+--- File-Util-SecureDir-v0.1.4/t/31-win32-same_owner.t	2026-12-18 22:25:34.000000000 +0000
++++ File-Util-SecureDir-v0.1.4/t/31-win32-same_owner.t	2026-12-24 11:10:05.104588107 +0000
+@@ -1,7 +1,7 @@
+ ########################################################################
+ # housekeeping
+ ########################################################################
+-use v5.36;
++use v5.32; use warnings; # cperl: v5.36 not needed
+ 
+ use File::Temp  qw( tempdir );
+ use Test::More;
